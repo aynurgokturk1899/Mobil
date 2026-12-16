@@ -1,482 +1,419 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+
 import '../../models/user_model.dart';
-import '../../models/medication_model.dart';
-import '../../models/meal_model.dart';
-import 'patient_medications_screen.dart';
-import 'patient_meals_screen.dart';
+import '../../repositories/clinician_repository.dart';
+import '../../repositories/patient_repository.dart';
+import '../../repositories/message_repository.dart';
 import 'patient_messages_screen.dart';
+import 'patient_schedule.dart';
 import 'game_room_screen.dart';
 
-class PatientDashboard extends StatefulWidget {
-  final UserModel user;
-  final VoidCallback onLogout;
+const _teal = Color(0xff10534f);
 
+class PatientDashboard extends StatefulWidget {
   const PatientDashboard({
     super.key,
     required this.user,
     required this.onLogout,
+    this.repository,
   });
-
+  final UserModel user;
+  final VoidCallback onLogout;
+  final PatientRepository? repository;
   @override
   State<PatientDashboard> createState() => _PatientDashboardState();
 }
 
-class _PatientDashboardState extends State<PatientDashboard> {
-  // Örnek hasta ilaç listesi (MedicationSchedule karşılığı)
-  final List<MedicationModel> _medications = [
-    MedicationModel(
-      id: '1',
-      name: 'D-Vitamini 1000 IU',
-      dosage: '2 Damla',
-      time: '09:30',
-      instruction: 'Kahvaltıdan sonra',
-      isTaken: true,
-    ),
-    MedicationModel(
-      id: '2',
-      name: 'B12 Kompleks',
-      dosage: '1 Tablet',
-      time: '14:00',
-      instruction: 'Öğle yemeği ile',
-    ),
-    MedicationModel(
-      id: '3',
-      name: 'Magnezyum Sitrat',
-      dosage: '1 Kapsül',
-      time: '21:30',
-      instruction: 'Uyumadan 1 saat önce',
-    ),
-  ];
+class _PatientDashboardState extends State<PatientDashboard>
+    with WidgetsBindingObserver {
+  late final repo = widget.repository ?? PatientRepository(widget.user.id);
+  DateTime today = DateTime.now();
+  late Future<PatientData> data = repo.load(today);
+  Timer? midnight;
+  int tab = 0;
+  bool saving = false;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    resetTimer();
+  }
 
-  // Örnek hasta diyet listesi (MealSchedule karşılığı)
-  final List<MealModel> _meals = [
-    MealModel(
-      id: '1',
-      mealType: 'Kahvaltı',
-      description: '2 haşlanmış yumurta, 3 tam ceviz, yeşillik, 1 dilim tam buğday ekmeği',
-      calories: 410,
-      timeRange: '08:00 - 09:30',
-      isCompleted: true,
-    ),
-    MealModel(
-      id: '2',
-      mealType: 'Öğle Yemeği',
-      description: 'Izgara tavuk göğsü, bol limonlu mevsim salata, 4 kaşık bulgur pilavı',
-      calories: 520,
-      timeRange: '12:30 - 13:30',
-    ),
-    MealModel(
-      id: '3',
-      mealType: 'Ara Öğün',
-      description: '2 adet mandalina ve 6 adet çiğ badem',
-      calories: 165,
-      timeRange: '16:00 - 16:30',
-    ),
-    MealModel(
-      id: '4',
-      mealType: 'Akşam Yemeği',
-      description: 'Zeytinyağlı kabak yemeği ve 1 kase ev yoğurdu',
-      calories: 360,
-      timeRange: '19:00 - 20:00',
-    ),
-  ];
+  void resetTimer() {
+    midnight?.cancel();
+    midnight = Timer(
+      DateTime(
+        today.year,
+        today.month,
+        today.day + 1,
+      ).difference(DateTime.now()),
+      refresh,
+    );
+  }
 
-  void _showModuleInfo(String title) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$title ekranı yakında aktif edilecek.'),
-        duration: const Duration(seconds: 2),
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        !DateUtils.isSameDay(today, DateTime.now())) {
+      refresh();
+    }
+  }
+
+  @override
+  void dispose() {
+    midnight?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  Future<void> refresh() async {
+    today = DateTime.now();
+    resetTimer();
+    final next = repo.load(today);
+    setState(() {
+      data = next;
+    });
+    try {
+      await next;
+    } catch (_) {
+      /* Render retry in FutureBuilder. */
+    }
+  }
+
+  void select(int index) {
+    if (index == 4) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const GameRoomScreen()),
+      );
+      return;
+    }
+    setState(() => tab = index);
+  }
+
+  Future<void> mark(PatientData d, bool med, int id, bool value) async {
+    if (saving) return;
+    if (!DateUtils.isSameDay(today, DateTime.now())) {
+      await refresh();
+      return;
+    }
+    final date = today;
+    setState(() => saving = true);
+    try {
+      await repo.mark(med, id, date, value);
+      if (!mounted) return;
+      final key = PatientData.key(med, id, date);
+      if (value) {
+        d.completed.add(key);
+      } else {
+        d.completed.remove(key);
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Durum kaydedilemedi. Tekrar deneyin.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
+  void chat(RecordData expert) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => PatientMessagesScreen(
+          expert: expert,
+          messages: MessageRepository(widget.user.id),
+        ),
+      ),
+    );
+  }
+
+  void profile(RecordData p) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(22),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                widget.user.fullName,
+                style: Theme.of(ctx).textTheme.headlineSmall,
+              ),
+              Text(widget.user.email),
+              for (final field in {
+                'phone': 'Telefon',
+                'birth_date': 'Doğum tarihi',
+                'height': 'Boy (cm)',
+                'weight': 'Kilo (kg)',
+                'health_info': 'Sağlık notu',
+              }.entries)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(field.value),
+                  subtitle: Text(p[field.key]?.toString() ?? 'Belirtilmedi'),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget specialist(bool doctor, List<RecordData> team) {
+    final color = doctor ? const Color(0xff1d55af) : const Color(0xff15703b);
+    final experts = team.where(
+      (e) => e['role'] == (doctor ? 'DOCTOR' : 'DIETITIAN'),
+    );
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: doctor ? const Color(0xffe5efff) : const Color(0xffdff9e9),
+        borderRadius: BorderRadius.circular(18),
+        border: Border(left: BorderSide(color: color, width: 3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Icon(
+            doctor ? Icons.medical_services_outlined : Icons.eco_outlined,
+            color: color,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            doctor ? 'Sorumlu Doktor' : 'Sorumlu Diyetisyen',
+            style: TextStyle(
+              fontSize: 13,
+              color: color,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          if (experts.isEmpty)
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Text('Bağlantı yok'),
+            ),
+          for (final e in experts) ...[
+            const SizedBox(height: 6),
+            Text(
+              '${doctor ? "Dr." : "Dyt."} ${e['username']}',
+              style: TextStyle(
+                color: color,
+                fontWeight: FontWeight.bold,
+                fontSize: 17,
+              ),
+            ),
+            if (e['hospital'] != null)
+              Text(e['hospital'], style: const TextStyle(fontSize: 13)),
+            if (e['approved'] == true)
+              Align(
+                child: TextButton(
+                  onPressed: () => chat(e),
+                  child: const Text('Mesaj yaz'),
+                ),
+              )
+            else
+              const Text('Onay bekliyor'),
+          ],
+        ],
       ),
     );
   }
 
   @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    final int takenMeds = _medications.where((m) => m.isTaken).length;
-    final int doneMeals = _meals.where((m) => m.isCompleted).length;
-    final int totalTasks = _medications.length + _meals.length;
-    final int completedTasks = takenMeds + doneMeals;
-    final double progress = totalTasks == 0 ? 0 : completedTasks / totalTasks;
-
-    final pendingMeds = _medications.where((m) => !m.isTaken).toList();
-    final pendingMeals = _meals.where((m) => !m.isCompleted).toList();
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Hasta Ana Sayfası'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.notifications_none_rounded),
-            tooltip: 'Bildirimler',
-            onPressed: () => _showModuleInfo('Bildirimler'),
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: const Color(0xffeffbf8),
+    appBar: AppBar(
+      backgroundColor: _teal,
+      foregroundColor: Colors.white,
+      title: const Text('Hasta Portalı'),
+      actions: [
+        IconButton(
+          tooltip: 'Yenile',
+          onPressed: saving ? null : refresh,
+          icon: const Icon(Icons.refresh),
+        ),
+        IconButton(
+          tooltip: 'Çıkış yap',
+          onPressed: widget.onLogout,
+          icon: const Icon(Icons.logout),
+        ),
+      ],
+    ),
+    bottomNavigationBar: NavigationBarTheme(
+      data: const NavigationBarThemeData(
+        backgroundColor: _teal,
+        indicatorColor: Color(0xff327570),
+        iconTheme: WidgetStatePropertyAll(IconThemeData(color: Colors.white)),
+        labelTextStyle: WidgetStatePropertyAll(
+          TextStyle(color: Colors.white, fontSize: 11),
+        ),
+      ),
+      child: NavigationBar(
+        height: 70,
+        selectedIndex: tab,
+        onDestinationSelected: select,
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            label: 'Ana Sayfa',
           ),
-          IconButton(
-            icon: const Icon(Icons.logout_rounded),
-            tooltip: 'Çıkış Yap',
-            onPressed: widget.onLogout,
+          NavigationDestination(
+            icon: Icon(Icons.medication_outlined),
+            label: 'İlaçlarım',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.restaurant),
+            label: 'Yemekler',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.chat_outlined),
+            label: 'Mesajlar',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.sports_esports_outlined),
+            label: 'Oyun',
           ),
         ],
       ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          setState(() {});
-        },
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            // 1. Karşılama ve Günlük İlerleme Kartı
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [colors.primary, colors.tertiary],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(20),
+    ),
+    body: SafeArea(
+      child: FutureBuilder<PatientData>(
+        future: data,
+        builder: (context, s) {
+          if (s.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (!s.hasData) {
+            return Center(
+              child: TextButton.icon(
+                onPressed: refresh,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Özet yüklenemedi. Tekrar dene'),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 24,
-                        backgroundColor: Colors.white.withValues(alpha: 0.2),
-                        child: Text(
-                          widget.user.fullName.isNotEmpty
-                              ? widget.user.fullName[0].toUpperCase()
-                              : 'H',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
+            );
+          }
+          final d = s.requireData;
+          return RefreshIndicator(
+            onRefresh: refresh,
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 780),
+                child: ListView(
+                  key: ValueKey(tab),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    if (tab == 0) ...[
+                      Card(
+                        color: Colors.white,
+                        elevation: 0,
+                        margin: EdgeInsets.zero,
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.all(14),
+                          onTap: () => profile(d.profile),
+                          title: Text(
+                            'Merhaba, ${widget.user.fullName}',
+                            style: const TextStyle(
+                              fontFamily: 'serif',
+                              fontWeight: FontWeight.bold,
+                              fontSize: 23,
+                              color: _teal,
+                            ),
+                          ),
+                          subtitle: Text(
+                            '${planDays[today.weekday]} · Bugünkü sağlık özetiniz',
+                          ),
+                          trailing: IconButton(
+                            tooltip: 'Profili aç',
+                            onPressed: () => profile(d.profile),
+                            icon: const Icon(
+                              Icons.account_circle_outlined,
+                              color: _teal,
+                              size: 32,
+                            ),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Merhaba, ${widget.user.fullName}',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            Text(
-                              widget.user.specializationOrNote ?? 'Günlük sağlık takibiniz aktif',
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.9),
-                                fontSize: 13,
-                              ),
-                            ),
-                          ],
-                        ),
+                      const SizedBox(height: 16),
+                      LayoutBuilder(
+                        builder: (context, size) {
+                          final cards = [
+                            specialist(true, d.team),
+                            specialist(false, d.team),
+                          ];
+                          if (size.maxWidth < 310 ||
+                              MediaQuery.textScalerOf(context).scale(14) > 18) {
+                            return Column(
+                              children: [
+                                cards.first,
+                                const SizedBox(height: 10),
+                                cards.last,
+                              ],
+                            );
+                          }
+                          return Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(child: cards.first),
+                              const SizedBox(width: 10),
+                              Expanded(child: cards.last),
+                            ],
+                          );
+                        },
                       ),
                     ],
-                  ),
-                  const SizedBox(height: 18),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Günlük Hedef Tamamlama',
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w500),
-                      ),
+                    if (tab == 3) ...[
                       Text(
-                        '%${(progress * 100).round()}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
+                        'Mesajlarım',
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                      const SizedBox(height: 12),
+                      if (!d.team.any((e) => e['approved'] == true))
+                        const Text(
+                          'Mesaj göndermek için uzmanınızın bağlantı isteğini onaylaması gerekir.',
                         ),
-                      ),
+                      for (final e in d.team)
+                        if (e['approved'] == true)
+                          Card(
+                            child: ListTile(
+                              title: Text(e['username']),
+                              subtitle: Text(
+                                e['role'] == 'DOCTOR' ? 'Doktor' : 'Diyetisyen',
+                              ),
+                              trailing: const Icon(Icons.chat_outlined),
+                              onTap: () => chat(e),
+                            ),
+                          ),
                     ],
-                  ),
-                  const SizedBox(height: 8),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: LinearProgressIndicator(
-                      value: progress,
-                      minHeight: 8,
-                      backgroundColor: Colors.white.withValues(alpha: 0.25),
-                      valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 16),
-
-            // 2. İlaç ve Öğün Durum Özet Kartları
-            Row(
-              children: [
-                Expanded(
-                  child: _SummaryStatCard(
-                    title: 'İlaçlarım',
-                    countText: '$takenMeds / ${_medications.length}',
-                    subtitle: 'Alınan doz',
-                    icon: Icons.medication_rounded,
-                    accentColor: Colors.teal,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _SummaryStatCard(
-                    title: 'Öğünlerim',
-                    countText: '$doneMeals / ${_meals.length}',
-                    subtitle: 'Tamamlanan öğün',
-                    icon: Icons.restaurant_menu_rounded,
-                    accentColor: Colors.orange,
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 20),
-
-            // 3. Modül Hızlı Erişim Menüsü
-            Text(
-              'Hızlı İşlemler',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 10),
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
-              childAspectRatio: 2.3,
-              children: [
-                _QuickActionTile(
-                  icon: Icons.medication_liquid_outlined,
-                  label: 'İlaç Takvimi',
-                  color: Colors.teal,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => PatientMedicationsScreen(
-                        medications: _medications,
-                        onUpdate: () => setState(() {}),
-                      ),
-                    ),
-                  ),
-                ),
-                _QuickActionTile(
-                  icon: Icons.local_dining_outlined,
-                  label: 'Diyet Listesi',
-                  color: Colors.orange,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => PatientMealsScreen(
-                        meals: _meals,
-                        onUpdate: () => setState(() {}),
-                      ),
-                    ),
-                  ),
-                ),
-                _QuickActionTile(
-                  icon: Icons.chat_bubble_outline_rounded,
-                  label: 'Uzmana Mesaj',
-                  color: Colors.indigo,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const PatientMessagesScreen()),
-                  ),
-                ),
-                _QuickActionTile(
-                  icon: Icons.brush_outlined,
-                  label: 'Çizim Odası',
-                  color: Colors.purple,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const GameRoomScreen()),
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 20),
-
-            // 4. Sıradaki İlaçlar
-            Text(
-              'Sıradaki İlaçlar (${pendingMeds.length})',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            if (pendingMeds.isEmpty)
-              const Card(
-                child: ListTile(
-                  leading: Icon(Icons.check_circle, color: Colors.green),
-                  title: Text('Bugünkü tüm ilaçlarınızı aldınız!'),
-                ),
-              )
-            else
-              ...pendingMeds.map(
-                (med) => Card(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: Colors.teal.withValues(alpha: 0.12),
-                      child: const Icon(Icons.alarm, color: Colors.teal),
-                    ),
-                    title: Text(med.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                    subtitle: Text('${med.dosage} • Saat ${med.time} (${med.instruction})'),
-                    trailing: FilledButton.tonal(
-                      onPressed: () => setState(() => med.isTaken = true),
-                      child: const Text('Aldım'),
-                    ),
-                  ),
+                    for (final index in [1, 2])
+                      if (tab == 0 || tab == index)
+                        PatientSchedule(
+                          medication: index == 1,
+                          data: d,
+                          today: today,
+                          summary: tab == 0,
+                          expand: () => select(index),
+                          saving: saving,
+                          onMark: (med, id, value) => mark(d, med, id, value),
+                        ),
+                  ],
                 ),
               ),
-
-            const SizedBox(height: 16),
-
-            // 5. Sıradaki Öğünler
-            Text(
-              'Sıradaki Öğünler (${pendingMeals.length})',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 8),
-            if (pendingMeals.isEmpty)
-              const Card(
-                child: ListTile(
-                  leading: Icon(Icons.check_circle, color: Colors.green),
-                  title: Text('Bugünkü tüm öğünlerinizi tamamladınız!'),
-                ),
-              )
-            else
-              ...pendingMeals.map(
-                (meal) => Card(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: Colors.orange.withValues(alpha: 0.12),
-                      child: const Icon(Icons.restaurant, color: Colors.deepOrange),
-                    ),
-                    title: Text(
-                      '${meal.mealType} (${meal.calories} kcal)',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    subtitle: Text('${meal.timeRange}\n${meal.description}'),
-                    isThreeLine: true,
-                    trailing: FilledButton.tonal(
-                      onPressed: () => setState(() => meal.isCompleted = true),
-                      child: const Text('Yedim'),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
+          );
+        },
       ),
-    );
-  }
-}
-
-class _SummaryStatCard extends StatelessWidget {
-  final String title;
-  final String countText;
-  final String subtitle;
-  final IconData icon;
-  final Color accentColor;
-
-  const _SummaryStatCard({
-    required this.title,
-    required this.countText,
-    required this.subtitle,
-    required this.icon,
-    required this.accentColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-                Icon(icon, color: accentColor, size: 22),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Text(
-              countText,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: accentColor,
-                  ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              subtitle,
-              style: TextStyle(
-                fontSize: 12,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _QuickActionTile extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _QuickActionTile({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Ink(
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: color.withValues(alpha: 0.25)),
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Row(
-          children: [
-            Icon(icon, color: color, size: 24),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+    ),
+  );
 }

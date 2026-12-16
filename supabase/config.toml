@@ -1,0 +1,2 @@
+[functions.identity-login]
+verify_jwt = false

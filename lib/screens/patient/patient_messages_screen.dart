@@ -1,143 +1,164 @@
 import 'package:material_ui/material_ui.dart';
 
-class PatientMessagesScreen extends StatefulWidget {
-  const PatientMessagesScreen({super.key});
+import '../../repositories/message_repository.dart';
 
+class PatientMessagesScreen extends StatefulWidget {
+  final RecordData expert;
+  final MessageRepository messages;
+  const PatientMessagesScreen({
+    super.key,
+    required this.expert,
+    required this.messages,
+  });
   @override
   State<PatientMessagesScreen> createState() => _PatientMessagesScreenState();
 }
 
 class _PatientMessagesScreenState extends State<PatientMessagesScreen> {
-  String _selectedExpert = 'Dr. Ahmet Yılmaz';
-  final _msgController = TextEditingController();
-
-final Map<String, List > _conversations = {    'Dr. Ahmet Yılmaz': [
-      {'text': 'Merhaba Aynur, D-Vitamini ve Magnezyum takvimini güncelledim.', 'isMe': false, 'time': '10:15'},
-      {'text': 'Teşekkür ederim hocam, sabah dozunu aldım.', 'isMe': true, 'time': '10:22'},
-    ],
-    'Dyt. Elif Kaya': [
-      {'text': 'Ara öğünlerdeki mandalina ve badem porsiyonunu aksatmayalım.', 'isMe': false, 'time': '11:40'},
-      {'text': 'Tamamdır hocam, listeye uyuyorum.', 'isMe': true, 'time': '11:45'},
-    ],
-  };
-
-  @override
-  void dispose() {
-    _msgController.dispose();
-    super.dispose();
-  }
-
-  void _sendMessage() {
-    final text = _msgController.text.trim();
-    if (text.isEmpty) return;
-
-    final now = TimeOfDay.now();
-    final timeStr = '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
-
+  final input = TextEditingController();
+  int get peer => widget.expert['id'];
+  late Future<List<RecordData>> history = widget.messages.conversation(peer);
+  String? key;
+  bool busy = false;
+  void refresh() {
     setState(() {
-      _conversations[_selectedExpert]!.add({
-        'text': text,
-        'isMe': true,
-        'time': timeStr,
-      });
-      _msgController.clear();
+      history = widget.messages.conversation(peer);
     });
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final currentMessages = _conversations[_selectedExpert]!;
-
-    return Scaffold(
-      appBar: AppBar(title: const Text('Uzman Danışma')),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(
-                  value: 'Dr. Ahmet Yılmaz',
-                  label: Text('Doktor'),
-                  icon: Icon(Icons.medical_services_outlined),
-                ),
-                ButtonSegment(
-                  value: 'Dyt. Elif Kaya',
-                  label: Text('Diyetisyen'),
-                  icon: Icon(Icons.restaurant_menu),
-                ),
-              ],
-              selected: {_selectedExpert},
-              onSelectionChanged: (sel) => setState(() => _selectedExpert = sel.first),
+  Future<void> send() async {
+    final message = input.text.trim();
+    if (busy || message.isEmpty) return;
+    setState(() => busy = true);
+    key ??= widget.messages.messageId();
+    try {
+      await widget.messages.send(peer, message, key!);
+      if (!mounted) return;
+      key = null;
+      input.clear();
+      refresh();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Gönderilemedi. Bağlantınızı kontrol edip tekrar deneyin.',
             ),
           ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    input.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text(widget.expert['username']),
+      actions: [
+        IconButton(
+          tooltip: 'Yenile',
+          onPressed: refresh,
+          icon: const Icon(Icons.refresh),
+        ),
+      ],
+    ),
+    body: SafeArea(
+      child: Column(
+        children: [
           Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              itemCount: currentMessages.length,
-              itemBuilder: (context, index) {
-                final msg = currentMessages[index];
-                final isMe = msg['isMe'] as bool;
-                return Align(
-                  alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    constraints: const BoxConstraints(maxWidth: 280),
-                    decoration: BoxDecoration(
-                      color: isMe ? colors.primary : colors.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(16),
+            child: FutureBuilder<List<RecordData>>(
+              future: history,
+              builder: (context, s) {
+                if (s.connectionState != ConnectionState.done) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (!s.hasData) {
+                  return Center(
+                    child: TextButton(
+                      onPressed: refresh,
+                      child: const Text('Mesajlar yüklenemedi. Tekrar dene'),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          msg['text'],
-                          style: TextStyle(color: isMe ? Colors.white : colors.onSurface),
+                  );
+                }
+                if (s.requireData.isEmpty) {
+                  return const Center(child: Text('Henüz mesaj yok.'));
+                }
+                return ListView.builder(
+                  reverse: true,
+                  itemCount: s.requireData.length,
+                  itemBuilder: (context, i) {
+                    final row = s.requireData[i];
+                    final mine = row['sender_id'] != peer;
+                    final time = DateTime.parse(row['sent_at']).toLocal();
+                    return Align(
+                      alignment: mine
+                          ? Alignment.centerRight
+                          : Alignment.centerLeft,
+                      child: Container(
+                        constraints: BoxConstraints(
+                          maxWidth: MediaQuery.sizeOf(context).width * .78,
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          msg['time'],
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: isMe ? Colors.white70 : colors.onSurfaceVariant,
-                          ),
+                        padding: const EdgeInsets.all(12),
+                        margin: const EdgeInsets.symmetric(
+                          vertical: 5,
+                          horizontal: 12,
                         ),
-                      ],
-                    ),
-                  ),
+                        decoration: BoxDecoration(
+                          color: mine ? const Color(0xffc9f5ea) : Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(row['content']),
+                            Text(
+                              '${time.day}.${time.month} · ${TimeOfDay.fromDateTime(time).format(context)}',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
                 );
               },
             ),
           ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _msgController,
-                      onSubmitted: (_) => _sendMessage(),
-                      decoration: InputDecoration(
-                        hintText: '$_selectedExpert kişisine yaz...',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(24)),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      ),
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: input,
+                    enabled: !busy,
+                    minLines: 1,
+                    maxLines: 3,
+                    onChanged: (_) => key = null,
+                    decoration: const InputDecoration(
+                      hintText: 'Mesaj yazın',
+                      border: OutlineInputBorder(),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  IconButton.filled(
-                    onPressed: _sendMessage,
-                    icon: const Icon(Icons.send_rounded),
-                  ),
-                ],
-              ),
+                ),
+                IconButton(
+                  tooltip: 'Gönder',
+                  onPressed: busy ? null : send,
+                  icon: const Icon(Icons.send),
+                ),
+              ],
             ),
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
 }
