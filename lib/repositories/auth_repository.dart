@@ -43,6 +43,7 @@ class IdentityFailure implements Exception {
 }
 
 abstract interface class AuthRepository {
+  Future<List<String>> hospitals();
   Future<List<Expert>> directory();
   Future<void> complete(
     String id,
@@ -73,7 +74,17 @@ class NameRequired implements Exception {}
 class SupabaseAuthRepository implements AuthRepository {
   SupabaseAuthRepository(this.client);
   final SupabaseClient client;
-  // Only a random correlation value goes into Auth metadata.
+  @override
+  Future<List<String>> hospitals() async {
+    final rows = await client
+        .from('hospitals')
+        .select('name')
+        .eq('active', true)
+        .order('name');
+    return rows.map((row) => row['name'] as String).toList();
+  }
+
+  // Keep identity and contact details out of Auth metadata.
   ({String tag, String identity, String phone, DateTime? birth})? _draft;
   Timer? _expiry;
   void _clearDraft() {
@@ -138,6 +149,10 @@ class SupabaseAuthRepository implements AuthRepository {
     }
     if (validateIdentity(identity) != null) {
       throw const IdentityFailure('11 hane girin.');
+    }
+    if (requestedRole != UserRole.hasta &&
+        (hospital == null || hospital.trim().isEmpty)) {
+      throw const IdentityFailure('Hastane seçin.');
     }
     final random = Random.secure();
     final tag = List.generate(
@@ -243,11 +258,13 @@ class SupabaseAuthRepository implements AuthRepository {
   Future<UserModel> profile(String id, {String? username}) async {
     final user = client.auth.currentUser;
     if (user == null || user.id != id) throw StateError('Oturum değişti');
-    Future<Map<String, dynamic>?> read() => client
-        .from('users')
-        .select('id,username,role,health_info,hospital')
-        .eq('auth_id', id)
-        .maybeSingle();
+    Future<Map<String, dynamic>?> read() async {
+      final rows = await client
+          .from('users')
+          .select('id,username,role,health_info,hospital')
+          .eq('auth_id', id);
+      return rows.isEmpty ? null : rows.single;
+    }
     var row = await read();
     if (currentId != id) {
       throw StateError('Oturum değişti');
@@ -286,9 +303,10 @@ class SupabaseAuthRepository implements AuthRepository {
     bool rejected = false;
     if (row['role'] == 'PATIENT') {
       try {
-        final application = await client
-            .rpc('my_expert_application')
-            .maybeSingle();
+        // A patient without an expert application gets an empty result set.
+        final applications = await client
+            .rpc<List<Map<String, dynamic>>>('my_expert_application');
+        final application = applications.isEmpty ? null : applications.single;
         requested = application?['requested_role'];
         rejected = application?['status'] == 'REJECTED';
       } on PostgrestException catch (e) {

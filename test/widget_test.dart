@@ -14,6 +14,8 @@ import 'package:flutter_application_1/screens/expert/expert_dashboard.dart.dart'
 
 class FakeAuth implements AuthRepository {
   @override
+  Future<List<String>> hospitals() async => ['Örnek Hastane'];
+  @override
   Future<List<Expert>> directory() async => [];
   @override
   Future<void> complete(
@@ -199,6 +201,21 @@ void main() {
       await tester.tap(find.text(role).last);
       await tester.pumpAndSettle();
       expect(hospital, findsOneWidget);
+      final field = find.byType(DropdownButtonFormField<String>);
+      await tester.ensureVisible(field);
+      await tester.pumpAndSettle();
+      await tester.tap(field);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Örnek Hastane').last);
+      await tester.pumpAndSettle();
+      expect(
+        tester.state<FormFieldState<String>>(field).value,
+        'Örnek Hastane',
+      );
+      await tester.ensureVisible(
+        find.byType(DropdownButtonFormField<UserRole>),
+      );
+      await tester.pumpAndSettle();
       expect(find.text('T.C. Kimlik No'), findsOneWidget);
       expect(find.text('Telefon No (isteğe bağlı)'), findsOneWidget);
       expect(find.text('Doğum Tarihi (isteğe bağlı)'), findsOneWidget);

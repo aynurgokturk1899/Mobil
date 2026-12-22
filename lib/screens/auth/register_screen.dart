@@ -26,7 +26,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-  final hospital = TextEditingController();
+  String? hospital;
+  Future<List<String>>? hospitalList;
+
+  void loadHospitals() {
+    hospital = null;
+    hospitalList = widget.auth.hospitals();
+  }
+
   bool busy = false;
 
   UserRole _selectedRole = UserRole.hasta;
@@ -34,7 +41,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   void dispose() {
-    hospital.dispose();
     phone.dispose();
     birth.dispose();
     _identity.dispose();
@@ -48,6 +54,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Future<void> _submitRegister() async {
     if (busy || !_formKey.currentState!.validate()) return;
+    if (_selectedRole != UserRole.hasta && hospital == null) return;
     setState(() => busy = true);
     final email = _emailController.text.trim();
     try {
@@ -59,7 +66,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         identity: _identity.text,
         phone: phone.text.trim(),
         birth: date,
-        hospital: _selectedRole == UserRole.hasta ? null : hospital.text.trim(),
+        hospital: _selectedRole == UserRole.hasta ? null : hospital,
       );
       if (!mounted || !confirm) return;
       _identity.clear();
@@ -164,7 +171,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ? null
                       : (role) {
                           if (role != null) {
-                            setState(() => _selectedRole = role);
+                            setState(() {
+                              _selectedRole = role;
+                              hospital = null;
+                              if (role != UserRole.hasta) loadHospitals();
+                            });
                           }
                         },
                 ),
@@ -293,18 +304,61 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 if (isExpert) ...[
                   Text('Kurumsal Bilgiler', style: heading),
                   const SizedBox(height: 12),
-                  TextFormField(
-                    controller: hospital,
-                    decoration: const InputDecoration(
-                      labelText: 'Çalıştığınız Hastane / Kurum',
-                      prefixIcon: Icon(Icons.local_hospital_outlined),
-                      border: OutlineInputBorder(),
-                    ),
-                    validator: (s) => (s ?? '').trim().isEmpty
-                        ? 'Hastane veya kurum adını girin'
-                        : null,
+                  FutureBuilder<List<String>>(
+                    future: hospitalList,
+                    builder: (context, snapshot) {
+                      final loading =
+                          snapshot.connectionState != ConnectionState.done;
+                      final names = loading
+                          ? <String>[]
+                          : snapshot.data ?? <String>[];
+                      return Column(
+                        children: [
+                          DropdownButtonFormField<String>(
+                            key: ObjectKey(hospitalList),
+                            isExpanded: true,
+                            initialValue: hospital,
+                            decoration: const InputDecoration(
+                              labelText: 'Çalıştığınız Hastane / Kurum',
+                              prefixIcon: Icon(Icons.local_hospital_outlined),
+                              border: OutlineInputBorder(),
+                            ),
+                            items: [
+                              for (final name in names)
+                                DropdownMenuItem(
+                                  value: name,
+                                  child: Text(
+                                    name,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                            ],
+                            onChanged: busy || names.isEmpty
+                                ? null
+                                : (value) => setState(() => hospital = value),
+                            validator: (value) =>
+                                value == null ? 'Lütfen hastane seçin' : null,
+                          ),
+                          if (loading)
+                            const LinearProgressIndicator()
+                          else ...[
+                            if (names.isEmpty)
+                              Text(
+                                snapshot.hasError
+                                    ? 'Hastaneler yüklenemedi.'
+                                    : 'Henüz aktif hastane yok.',
+                              ),
+                            TextButton(
+                              onPressed: busy
+                                  ? null
+                                  : () => setState(loadHospitals),
+                              child: const Text('Hastaneleri yenile'),
+                            ),
+                          ],
+                        ],
+                      );
+                    },
                   ),
-
                   const SizedBox(height: 16),
                   Container(
                     padding: const EdgeInsets.all(12),

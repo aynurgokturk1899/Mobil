@@ -118,11 +118,19 @@ void main() {
       await press('Yeni öğün');
       await press('Kaydet');
       expect(find.text('Bu alan gerekli'), findsNWidgets(2));
-      await tester.enterText(find.byType(TextFormField).first, 'Kahvaltı');
+      await tester.ensureVisible(find.byTooltip('Öğün adı seç'));
+      await tester.tap(find.byTooltip('Öğün adı seç'));
+      await tester.pumpAndSettle();
+      await press('Kahvaltı');
+      await tester.enterText(
+        find.byType(TextFormField).at(3),
+        '1 yumurta\n1 dilim ekmek',
+      );
       await tester.enterText(find.byType(TextFormField).at(1), 'Bir porsiyon');
       await press('Kaydet');
       expect(find.text('Kahvaltı'), findsOneWidget);
       await press('Düzenle');
+      expect(find.text('1 yumurta\n1 dilim ekmek'), findsOneWidget);
       await tester.enterText(find.byType(TextFormField).first, 'Ara öğün');
       await press('Kaydet');
       expect(find.text('Ara öğün'), findsOneWidget);

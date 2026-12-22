@@ -5,7 +5,8 @@ import 'dart:async';
 
 import 'repositories/auth_repository.dart';
 
-import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
+import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:supabase_flutter/supabase_flutter.dart' show Supabase, PostgrestException, AuthException;
 import 'package:material_ui/material_ui.dart';
 
 import 'models/user_model.dart';
@@ -154,9 +155,13 @@ class _AuthWrapperState extends State<AuthWrapper> {
                               reloadProfile(username: value.trim()),
                         ),
                       ] else ...[
-                        const Text(
-                          'Profil yüklenemedi. İnternet bağlantını kontrol et.',
-                        ),
+                        const Text('Profil yüklenemedi.'),
+                        if (kDebugMode)
+                          Text(switch (snapshot.error) {
+                            PostgrestException e => 'Veritabanı hatası: ${e.code}',
+                            AuthException e => 'Oturum hatası: ${e.code ?? e.statusCode}',
+                            final error => 'Hata türü: ${error.runtimeType}',
+                          }),
                         FilledButton(
                           onPressed: () => reloadProfile(),
                           child: const Text('Tekrar dene'),

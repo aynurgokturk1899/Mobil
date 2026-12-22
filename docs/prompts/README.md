@@ -2,17 +2,48 @@
 
 14 Aralık 2026 • Kullanıcı Jakarta ekranlarını ve sekiz tablonun SQL tanımını paylaştı. Türkçe PDD belgelerinin hazırlanmasını onayladı. Çıktı bu docs klasörüdür. c24bd2a öncesindeki geliştirme promptları bilinmiyor.
 
-## Gelecek geliştirme talimatları
+## Prompt kullanım rehberi
 
-- [P01 • Hesap ve profil](P01.md) — hazırlandı, uygulanmadı.
-- [P02 • Uzman bağlantıları ve paneller](P02.md) — hazırlandı, uygulanmadı.
-- [P03 • İlaç takibi](P03.md) — hazırlandı, uygulanmadı.
-- [P04 • Beslenme takibi](P04.md) — hazırlandı, uygulanmadı.
-- [P05 • Mesajlaşma](P05.md) — hazırlandı, uygulanmadı.
-- [P06 • Sağlık ölçümleri](P06.md) — hazırlandı, uygulanmadı.
-- [P07 • Su takibi](P07.md) — hazırlandı, uygulanmadı.
-- [P08 • Bildirimler](P08.md) — hazırlandı, uygulanmadı.
-- [P09 • Çizim oyunu](P09.md) — hazırlandı, uygulanmadı.
+Dosya adları 01–16 sırasını izler. A ve P kodları eski günlük kayıtlarıyla kabul kriterlerini eşleştirmek için korunmuştur.
+
+Önce A01–A05 ile ortamı, modelleri ve ortak kuralları incele. Ardından ilgili P dosyasını seç. Yönetici kararı gereken akışlarda P01 sonrasında P10 kullan. Her değişikliği A06 ile doğrula. A dosyaları ortak teknik adımlardır. P numaraları mevcut G gereksinimleriyle eşleşir.
+
+Her adımda dosyanın amaç ve bağlamını, seçilen metin bloğunu ve aynı numaralı kabul kriterini birlikte ver. Örneğin P03.2 için arşivleme davranışını AC-P03.2 ve T03B ile kontrol et. Sonucu aşağıdaki günlüğe ekle.
+
+| Dosya | Kodda ilk bakılacak yer | Test yolu | Test dosyası |
+|---|---|---|---|
+| [A01 · Mimari ve kurulum](01_mimari_ve_kurulum.md) | lib/main.dart | test/widget_test.dart | Mevcut |
+| [A02 · Veri modelleri](02_veri_modelleri.md) | lib/models/user_model.dart | test/models_test.dart | Öneri |
+| [A03 · Doğrulama kuralları](03_dogrulama_kurallari.md) | lib/screens/auth/contact_fields.dart | test/validation_test.dart | Öneri |
+| [A04 · Takvim ve panel hesapları](04_takvim_ve_panel_hesaplari.md) | lib/screens/patient/patient_schedule.dart | test/patient_panel_test.dart | Mevcut |
+| [A05 · Supabase veri erişimi](05_supabase_veri_erisimi.md) | lib/repositories/auth_repository.dart | test/profile_repository_test.dart | Mevcut |
+| [P01 · Hesap ve profil](06_hesap_ve_profil.md) | lib/screens/auth/login_screen.dart | test/profile_repository_test.dart | Mevcut |
+| [P02 · Uzman bağlantıları ve paneller](07_uzman_baglantilari_ve_paneller.md) | lib/screens/patient/patient_dashboard.dart | test/doctor_panel_test.dart | Mevcut |
+| [P03 · İlaç takibi](08_ilac_takibi.md) | lib/screens/expert/clinician_patient_page.dart | test/patient_panel_test.dart | Mevcut |
+| [P04 · Beslenme takibi](09_beslenme_takibi.md) | lib/screens/expert/meal_plan_form.dart | test/doctor_panel_test.dart | Mevcut |
+| [P05 · Mesajlaşma](10_mesajlasma.md) | lib/repositories/message_repository.dart | test/message_repository_test.dart | Öneri |
+| [P06 · Sağlık ölçümleri](11_saglik_olcumleri.md) | lib/screens/patient/measurements_screen.dart (öneri) | test/measurement_repository_test.dart | Öneri |
+| [P07 · Su takibi](12_su_takibi.md) | lib/screens/patient/water_screen.dart (öneri) | test/water_repository_test.dart | Öneri |
+| [P08 · Bildirimler](13_bildirimler.md) | lib/screens/notifications_screen.dart (öneri) | test/notification_repository_test.dart | Öneri |
+| [P09 · Çizim oyunu](14_cizim_oyunu.md) | lib/screens/patient/game_room_screen.dart | test/game_repository_test.dart | Öneri |
+| [P10 · Yönetici paneli](15_yonetici_paneli.md) | lib/screens/admin/admin_panel.dart | test/admin_test.dart | Mevcut |
+| [A06 · Test ve kalite](16_test_ve_kalite.md) | lib/main.dart | test/widget_test.dart | Mevcut |
+
+Test dosyasının varlığı tüm kriterlerin sınandığını göstermez. SQL kontrolleri için [yerel testler](../../supabase/tests/) dizinini kullan.
+
+## Modüllerin durumu • 18 Aralık 2026
+
+- [P01 • Hesap ve profil](06_hesap_ve_profil.md) — Auth ve profil kurulumu mevcut. Hasta profil özeti salt okunur.
+- [P02 • Uzman bağlantıları ve paneller](07_uzman_baglantilari_ve_paneller.md) — Hasta ve uzman panelleri mevcut. İki oturumla onayı doğrula.
+- [P03 • İlaç takibi](08_ilac_takibi.md) — Doktor planı ve hasta takibi mevcut. Günlük kayıt tekrarını sınamaya devam et.
+- [P04 • Beslenme takibi](09_beslenme_takibi.md) — Diyetisyen formu ve hasta takibi mevcut. Kalıcılığı doğrula.
+- [P05 • Mesajlaşma](10_mesajlasma.md) — Mesajlar elle yenileniyor. Karşılıklı teslimi doğrula.
+- [P06 • Sağlık ölçümleri](11_saglik_olcumleri.md) — Tablo mevcut. Mobil akış bekliyor.
+- [P07 • Su takibi](12_su_takibi.md) — Tablo mevcut. Mobil akış bekliyor.
+- [P08 • Bildirimler](13_bildirimler.md) — Tablo mevcut. Mobil akış bekliyor.
+- [P09 • Çizim oyunu](14_cizim_oyunu.md) — Oyun odası prototipi mevcut. Çok oyunculu akışı doğrula.
+
+- [P10 • Yönetici paneli](15_yonetici_paneli.md) — Başvuru yönetimi mevcut. Canlı ortamda ilk yönetici ve onay akışını doğrula.
 
 ## Her uygulamada eklenecek kayıt
 
@@ -58,7 +89,7 @@ Kullanıcı Jakarta doktor panelinin ekran görüntüsünü paylaştı. E15 mobi
 
 doctor_patient_page.dart doktorun kendi ilaç planını ekleme, güncelleme ve arşivlemesini, yemek planı incelemesini ve hasta ile yazışmasını sağlar. Güncellemeler elle yenilenir. Hasta ve diyetisyen ekranları ayrı geliştirme bekliyor. test/doctor_panel_test.dart 360 × 780 mantıksal pikselde örnek kayıtlarla geçti. flutter test --no-pub toplam 15 başarılı test verdi. Canlı doktor oturumu ve karşılıklı mesaj teslimi doğrulanmadı.
 
-## 15 Aralık 2026 • [P10](P10.md) • Yönetici paneli
+## 15 Aralık 2026 • [P10](15_yonetici_paneli.md) • Yönetici paneli
 
 Kullanıcı ayrı yönetici rolü ile uzman başvurularının uygulamadan onaylanmasını seçti. E25, admin_repository.dart ve 20261215000200_admin.sql eklendi. Test PostgreSQL kümesinde local.sql, identity.sql ve admin.sql geçti. flutter test --no-pub 17 test geçti. Canlı dağıtım ve ilk hesap oluşturma bekliyor.
 
@@ -71,3 +102,22 @@ Kullanıcı Jakarta diyetisyen ekranını paylaştı. E19, E23 ve E24 için dokt
 ## 16 Aralık 2026 • Hasta paneli
 
 Paylaşılan Jakarta hasta paneli E7, E9, E10 ve E12 için referans alındı. Hasta ekranı oturumdaki profil, uzman dizini, onaylı ve bekleyen bağlantılar, günlük kayıtlar ve bu haftanın planlarını kullanır. İlaç tarih aralığı dahildir. Tamamlanma yalnız yerel gün için değiştirilebilir. Sohbetler onaylı uzmanlara açıktır ve elle yenilenir. Oyun odası mevcut prototiptir. Profil özeti salt okunurdur. Test verileri test/patient_panel_test.dart içindedir.
+
+## 18 Aralık 2026 • PDD incelemesi
+
+Girdi, dönem projesi yönergesi ve mevcut PDD belgeleriydi. SQL tanımları, Flutter dosyaları, test envanteri ve önceki günlük kayıtları karşılaştırıldı. docs/README.md içinde teslim kontrolleri, 01-project-overview.md içinde güncel kapsam ve bu dizinde modül durumları güncellendi. Durumlar mevcut uygulama izlerini gösterir. Geçmişte hangi promptun birebir çalıştırıldığı bilinmiyor. Bu incelemede uygulama testleri çalıştırılmadı.
+
+## 21 Aralık 2026 • Prompt düzenlemesi
+
+Öğretmenin öğrenci otomasyonu örneğindeki adım ve kabul kriteri yapısı Sağlık Takip projesine uyarlandı. A01–A06 eklendi, P01–P10 genişletildi. Yeni talimatlar ileriye dönük kullanım içindir. Uygulama kodu değişmedi.
+
+| Tarih | Prompt ve sürüm | AC ve test | Değişen dosya veya commit | Komut ve ortam | Beklenen ve gerçekleşen sonuç | Açık kalan |
+|---|---|---|---|---|---|---|
+| … | … | … | … | … | … | … |
+## 22 Aralık 2026 • Hasta profilini düzenleme
+
+P01 ve test promptları güncellendi. patient_dashboard.dart üzerinden patient_profile.dart açılıyor. patient_repository.dart profil kaydını ve e-posta değişikliği isteğini yönetiyor. Değişen Dart dosyalarında `dart analyze` temiz çıktı. `flutter test --no-pub test/patient_panel_test.dart` ile iki test geçti. Canlı Supabase kaydı ve e-posta doğrulaması denenmedi.
+
+## 21 Aralık 2026 • P01.4 ve P10
+
+Uzman kaydında hastanelerin veritabanından seçilmesi ve yönetici başvurusunda görünmesi istendi. register_screen.dart, auth_repository.dart ve hospitals migration güncellendi. flutter test --no-pub ile 20 test geçti. Geçici PostgreSQL 16 kümesinde local, identity, admin ve hospitals SQL testleri geçti. Uzak kurulum ve gerçek hastane girişleri bekliyor.

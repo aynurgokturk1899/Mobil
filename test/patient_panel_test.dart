@@ -1,12 +1,19 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_application_1/screens/patient/patient_dashboard.dart';
+import 'package:flutter_application_1/screens/patient/patient_schedule.dart';
 import 'package:flutter_application_1/repositories/patient_repository.dart';
 import 'package:flutter_application_1/models/user_model.dart';
 
 class PatientFixture extends PatientRepository {
   PatientFixture() : super(3);
   bool? marked;
+  Map<String, dynamic> profile = {};
+  @override
+  Future<void> saveProfile(Map<String, dynamic> values) async {
+    profile = values;
+  }
+
   @override
   Future<PatientData> load(DateTime day) async => PatientData(
     [
@@ -32,7 +39,7 @@ class PatientFixture extends PatientRepository {
       {'id': 2, 'day': 0, 'meal_name': 'Plan B', 'portion': 'Test'},
     ],
     {},
-    {},
+    profile,
   );
   @override
   Future<void> mark(bool medication, int id, DateTime day, bool value) async {
@@ -41,6 +48,27 @@ class PatientFixture extends PatientRepository {
 }
 
 void main() {
+  testWidgets('Boş haftada tek açıklama gösterilir', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: PatientSchedule(
+            medication: true,
+            summary: false,
+            today: DateTime(2026, 12, 22),
+            data: PatientData([], [], [], {}, {}),
+            expand: () {},
+            onMark: (_, _, _) {},
+            saving: false,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Bu hafta için planlı ilaç yok'), findsOneWidget);
+    await tester.tap(find.text('Pzt'));
+    await tester.pumpAndSettle();
+    expect(find.text('21 Aralık 2026'), findsOneWidget);
+  });
   test('Planlar güne, tarihe ve arşive göre süzülür', () {
     final monday = DateTime(2026, 12, 14);
     final plan = {
@@ -77,6 +105,22 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Merhaba, Test'));
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.first, 'Deniz');
+    await tester.enterText(fields.at(3), '-1');
+    await tester.tap(find.text('Değişiklikleri kaydet'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pozitif sayı girin'), findsOneWidget);
+    expect(repo.profile, isEmpty);
+    await tester.enterText(fields.at(3), '170,5');
+    await tester.tap(find.text('Değişiklikleri kaydet'));
+    await tester.pumpAndSettle();
+    expect(repo.profile['height'], 170.5);
+    expect(find.text('Merhaba, Deniz'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
     expect(find.text('Dr. Test A'), findsOneWidget);
     expect(find.text('Onay bekliyor'), findsOneWidget);
     expect(find.text('Mesaj yaz'), findsOneWidget);
@@ -88,7 +132,14 @@ void main() {
     await tester.tap(find.text('Yemekler'));
     await tester.pumpAndSettle();
     expect(find.text('Yemek Çizelgem'), findsOneWidget);
-    expect(find.text('Plan B'), findsNWidgets(7));
+    expect(find.text('Plan B'), findsOneWidget);
+    expect(find.byType(CheckboxListTile), findsOneWidget);
+    await tester.tap(find.text(DateTime.now().weekday == 1 ? 'Sal' : 'Pzt'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CheckboxListTile), findsNothing);
+    await tester.tap(find.text('Bugün'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CheckboxListTile), findsOneWidget);
     await tester.tap(find.text('Mesajlar'));
     await tester.pumpAndSettle();
     expect(find.text('Test A'), findsOneWidget);

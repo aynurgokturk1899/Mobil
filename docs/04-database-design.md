@@ -57,3 +57,7 @@ erDiagram
 ## G10 • Özel başvuru tablosu
 
 mobil_private.expert_applications içinde applicant (PK, users.id), requested_role, institution, status, submitted_at, reviewed_at ve reviewer (users.id) tutulur. Durum PENDING iken bir kez APPROVED veya REJECTED olabilir. [Yönetici kurulumu](../supabase/admin/README.md).
+
+## 16. uygulama tablosu • hospitals
+
+name (text, birincil anahtar, 1–150 karakter), active (boolean, varsayılan true). Kayıt öncesi yalnız aktif satırlar okunur. Kurumları veritabanı yöneticisi ekler. Profil oluşturulurken capture_application seçimi doğrular ve adı expert_applications.institution alanına kopyalar. Onaydan sonra users.hospital aynı adı alır. [Kurulum](../supabase/README.md)

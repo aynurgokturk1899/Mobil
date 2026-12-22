@@ -3,12 +3,16 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/user_model.dart';
+import '../auth/contact_fields.dart';
 import '../../repositories/clinician_repository.dart';
 import '../../repositories/patient_repository.dart';
 import '../../repositories/message_repository.dart';
 import 'patient_messages_screen.dart';
 import 'patient_schedule.dart';
+
 import 'game_room_screen.dart';
+
+part 'patient_profile.dart';
 
 const _teal = Color(0xff10534f);
 
@@ -133,40 +137,15 @@ class _PatientDashboardState extends State<PatientDashboard>
     );
   }
 
-  void profile(RecordData p) {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (ctx) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(22),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                widget.user.fullName,
-                style: Theme.of(ctx).textTheme.headlineSmall,
-              ),
-              Text(widget.user.email),
-              for (final field in {
-                'phone': 'Telefon',
-                'birth_date': 'Doğum tarihi',
-                'height': 'Boy (cm)',
-                'weight': 'Kilo (kg)',
-                'health_info': 'Sağlık notu',
-              }.entries)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(field.value),
-                  subtitle: Text(p[field.key]?.toString() ?? 'Belirtilmedi'),
-                ),
-            ],
-          ),
-        ),
-      ),
+  Future<void> profile(RecordData p) async {
+    final saved = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => _PatientProfile(repo, widget.user, p)),
     );
+    if (!mounted || saved != true) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Profil güncellendi.')));
+    await refresh();
   }
 
   Widget specialist(bool doctor, List<RecordData> team) {
@@ -323,7 +302,7 @@ class _PatientDashboardState extends State<PatientDashboard>
                           contentPadding: const EdgeInsets.all(14),
                           onTap: () => profile(d.profile),
                           title: Text(
-                            'Merhaba, ${widget.user.fullName}',
+                            'Merhaba, ${d.profile["username"] ?? widget.user.fullName}',
                             style: const TextStyle(
                               fontFamily: 'serif',
                               fontWeight: FontWeight.bold,

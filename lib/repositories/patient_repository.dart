@@ -20,10 +20,44 @@ class PatientData {
       '$med/$id/${localDay(date)}';
 }
 
+class ProfileConflict implements Exception {
+  const ProfileConflict();
+}
+
 class PatientRepository {
   final int patient;
   PatientRepository(this.patient);
   SupabaseClient get db => Supabase.instance.client;
+
+  Future<void> saveProfile(RecordData values) async {
+    const fields = {
+      'username',
+      'phone',
+      'birth_date',
+      'height',
+      'weight',
+      'health_info',
+    };
+    try {
+      final rows = await db
+          .from('users')
+          .update({
+            for (final key in fields)
+              if (values.containsKey(key)) key: values[key],
+          })
+          .eq('id', patient)
+          .eq('role', 'PATIENT')
+          .select('id');
+      if (rows.length != 1) throw StateError('Profil güncellenemedi');
+    } on PostgrestException catch (e) {
+      if (e.code == '23505') throw const ProfileConflict();
+      rethrow;
+    }
+  }
+
+  Future<void> requestEmail(String email) async {
+    await db.auth.updateUser(UserAttributes(email: email));
+  }
 
   Future<PatientData> load(DateTime day) async {
     final stamp = localDay(day);
