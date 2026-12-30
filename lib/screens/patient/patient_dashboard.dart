@@ -1,3 +1,4 @@
+import '../message_inbox.dart';
 import '../visible_refresh.dart';
 
 import 'dart:async';
@@ -13,6 +14,7 @@ import 'patient_messages_screen.dart';
 import 'patient_schedule.dart';
 
 import 'game_room_screen.dart';
+import 'gokturk_chat.dart';
 
 part 'patient_profile.dart';
 
@@ -43,6 +45,8 @@ class _PatientDashboardState extends State<PatientDashboard>
   @override
   void initState() {
     super.initState();
+    inbox.addListener(inboxChanged);
+    inbox.start(notifications);
     WidgetsBinding.instance.addObserver(this);
     poll(
       () => !saving && tab != 3 && DateUtils.isSameDay(today, DateTime.now()),
@@ -50,6 +54,10 @@ class _PatientDashboardState extends State<PatientDashboard>
       (value) => data = Future.value(value),
     );
     resetTimer();
+  }
+
+  void inboxChanged() {
+    if (mounted) setState(() {});
   }
 
   void resetTimer() {
@@ -76,6 +84,7 @@ class _PatientDashboardState extends State<PatientDashboard>
   void dispose() {
     midnight?.cancel();
     WidgetsBinding.instance.removeObserver(this);
+    inbox.dispose();
     super.dispose();
   }
 
@@ -95,6 +104,10 @@ class _PatientDashboardState extends State<PatientDashboard>
   }
 
   void select(int index) {
+    if (index == 3) {
+      inbox.fetch();
+      refresh();
+    }
     if (index == 4) {
       Navigator.push(
         context,
@@ -134,13 +147,19 @@ class _PatientDashboardState extends State<PatientDashboard>
     }
   }
 
+  late final inbox = Inbox(MessageRepository(widget.user.id));
+  void notifications() {
+    if (mounted) showInbox(context, inbox, chat);
+  }
+
   void chat(RecordData expert) {
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => PatientMessagesScreen(
           expert: expert,
-          messages: MessageRepository(widget.user.id),
+          messages: inbox.repo,
+          inbox: inbox,
         ),
       ),
     );
@@ -226,9 +245,19 @@ class _PatientDashboardState extends State<PatientDashboard>
       title: const Text('Hasta Portalı'),
       actions: [
         IconButton(
-          tooltip: 'Yenile',
-          onPressed: saving ? null : refresh,
-          icon: const Icon(Icons.refresh),
+          tooltip: 'Bildirimler',
+          onPressed: notifications,
+          icon: MessageBadge(inbox, Icons.notifications_none_rounded),
+        ),
+        IconButton(
+          tooltip: 'GöktürkAI',
+          icon: const Icon(Icons.auto_awesome),
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => GokturkChat(patientId: widget.user.id),
+            ),
+          ),
         ),
         IconButton(
           tooltip: 'Çıkış yap',
@@ -250,7 +279,7 @@ class _PatientDashboardState extends State<PatientDashboard>
         height: 70,
         selectedIndex: tab,
         onDestinationSelected: select,
-        destinations: const [
+        destinations: [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
             label: 'Ana Sayfa',
@@ -264,7 +293,7 @@ class _PatientDashboardState extends State<PatientDashboard>
             label: 'Yemekler',
           ),
           NavigationDestination(
-            icon: Icon(Icons.chat_outlined),
+            icon: MessageBadge(inbox, Icons.chat_outlined),
             label: 'Mesajlar',
           ),
           NavigationDestination(
@@ -291,6 +320,11 @@ class _PatientDashboardState extends State<PatientDashboard>
             );
           }
           final d = s.requireData;
+          inbox.names = {
+            for (final e in d.team)
+              if (e["approved"] == true)
+                e["id"] as int: e["username"] as String,
+          };
           return RefreshIndicator(
             onRefresh: refresh,
             child: Align(
@@ -373,16 +407,7 @@ class _PatientDashboardState extends State<PatientDashboard>
                         ),
                       for (final e in d.team)
                         if (e['approved'] == true)
-                          Card(
-                            child: ListTile(
-                              title: Text(e['username']),
-                              subtitle: Text(
-                                e['role'] == 'DOCTOR' ? 'Doktor' : 'Diyetisyen',
-                              ),
-                              trailing: const Icon(Icons.chat_outlined),
-                              onTap: () => chat(e),
-                            ),
-                          ),
+                          ConversationPreview(inbox, e, () => chat(e)),
                     ],
                     for (final index in [1, 2])
                       if (tab == 0 || tab == index)

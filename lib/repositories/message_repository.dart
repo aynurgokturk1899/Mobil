@@ -11,13 +11,22 @@ class MessageRepository {
   Future<List<RecordData>> conversation(int recipient) async {
     return db
         .from('messages')
-        .select('content,sent_at,sender_id')
+        .select('id,content,sent_at,sender_id')
         .or(
           'and(sender_id.eq.$sender,recipient_id.eq.$recipient),and(sender_id.eq.$recipient,recipient_id.eq.$sender)',
         )
         .order('sent_at', ascending: false)
         .order('id', ascending: false);
   }
+
+  Future<List<RecordData>> received() async => db
+      .from('messages')
+      .select(
+        'id,sender_id,content,sent_at,person:users!messages_sender_id_fkey(username)',
+      )
+      .eq('recipient_id', sender)
+      .order('id', ascending: false)
+      .limit(200);
 
   String messageId() {
     final random = Random.secure();

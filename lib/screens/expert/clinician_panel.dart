@@ -1,3 +1,6 @@
+import '../message_inbox.dart';
+import '../patient/patient_messages_screen.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/user_model.dart';
@@ -23,6 +26,28 @@ class ClinicianPanel extends StatefulWidget {
 }
 
 class _ClinicianPanelState extends State<ClinicianPanel> {
+  late final inbox = Inbox(widget.repository);
+  @override
+  void initState() {
+    super.initState();
+    inbox.addListener(inboxChanged);
+    inbox.start(notifications);
+  }
+
+  void inboxChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    inbox.dispose();
+    super.dispose();
+  }
+
+  void notifications() {
+    if (mounted) showInbox(context, inbox, (p) => open(p, 4));
+  }
+
   bool get diet => widget.repository.dietitian;
   Color get bar => diet ? const Color(0xff14532d) : _navy;
   int tab = 0;
@@ -56,6 +81,7 @@ class _ClinicianPanelState extends State<ClinicianPanel> {
   }
 
   void select(int index) {
+    if (index == 4) inbox.fetch();
     setState(() => tab = index);
     refresh();
   }
@@ -83,11 +109,17 @@ class _ClinicianPanelState extends State<ClinicianPanel> {
     await Navigator.push(
       context,
       MaterialPageRoute<void>(
-        builder: (_) => ClinicianPatientPage(
-          patient: patient,
-          repository: widget.repository,
-          page: page,
-        ),
+        builder: (_) => page == 4
+            ? PatientMessagesScreen(
+                expert: patient,
+                messages: widget.repository,
+                inbox: inbox,
+              )
+            : ClinicianPatientPage(
+                patient: patient,
+                repository: widget.repository,
+                page: page,
+              ),
       ),
     );
     if (mounted) await refresh();
@@ -104,6 +136,11 @@ class _ClinicianPanelState extends State<ClinicianPanel> {
         style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
       ),
       actions: [
+        IconButton(
+          tooltip: 'Bildirimler',
+          onPressed: notifications,
+          icon: MessageBadge(inbox, Icons.notifications_none_rounded),
+        ),
         IconButton(
           onPressed: refresh,
           tooltip: 'Yenile',
@@ -164,7 +201,7 @@ class _ClinicianPanelState extends State<ClinicianPanel> {
             label: diet ? 'İlaçlar' : 'Yemekler',
           ),
           NavigationDestination(
-            icon: Icon(Icons.mail_outline),
+            icon: MessageBadge(inbox, Icons.mail_outline),
             label: 'Mesajlar',
           ),
         ],
@@ -186,6 +223,10 @@ class _ClinicianPanelState extends State<ClinicianPanel> {
           );
         }
         final d = s.requireData;
+        final incoming = inbox.loaded ? inbox.threads : d.incoming;
+        inbox.names = {
+          for (final p in d.patients) p["id"] as int: p["username"] as String,
+        };
         final byId = {for (final p in d.patients) p['id']: p};
         final name = widget.user.fullName.replaceFirst(
           RegExp(r'^(?:Dyt|Dr)\.?\s+', caseSensitive: false),
@@ -287,7 +328,7 @@ class _ClinicianPanelState extends State<ClinicianPanel> {
                           4,
                           Icons.mail_outline,
                           'Hasta Mesajları',
-                          '${d.incoming.length} mesaj',
+                          '${incoming.length} mesaj',
                           diet
                               ? const Color(0xff13803e)
                               : const Color(0xffa54a05),
@@ -344,9 +385,9 @@ class _ClinicianPanelState extends State<ClinicianPanel> {
                         ),
                   ],
                   if (tab == 0 || tab == 4) ...[
-                    heading('Gelen Mesajlar', d.incoming.length, color: _amber),
-                    if (d.incoming.isEmpty) empty('Henüz mesaj yok.'),
-                    for (final m in d.incoming)
+                    heading('Gelen Mesajlar', incoming.length, color: _amber),
+                    if (incoming.isEmpty) empty('Henüz mesaj yok.'),
+                    for (final m in incoming)
                       if (byId[m['sender_id']] case final RecordData p)
                         tile(
                           ListTile(
@@ -359,7 +400,11 @@ class _ClinicianPanelState extends State<ClinicianPanel> {
                             ),
                             trailing: IconButton(
                               tooltip: 'Yanıtla',
-                              icon: const Icon(Icons.reply),
+                              icon: MessageBadge(
+                                inbox,
+                                Icons.reply,
+                                peer: p['id'],
+                              ),
                               onPressed: () => open(p, 4),
                             ),
                             onTap: () => open(p, 4),
