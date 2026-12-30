@@ -1,3 +1,5 @@
+import '../visible_refresh.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -31,7 +33,7 @@ class PatientDashboard extends StatefulWidget {
 }
 
 class _PatientDashboardState extends State<PatientDashboard>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, VisibleRefresh<PatientDashboard> {
   late final repo = widget.repository ?? PatientRepository(widget.user.id);
   DateTime today = DateTime.now();
   late Future<PatientData> data = repo.load(today);
@@ -42,6 +44,11 @@ class _PatientDashboardState extends State<PatientDashboard>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    poll(
+      () => !saving && tab != 3 && DateUtils.isSameDay(today, DateTime.now()),
+      () => repo.load(today),
+      (value) => data = Future.value(value),
+    );
     resetTimer();
   }
 
@@ -73,6 +80,7 @@ class _PatientDashboardState extends State<PatientDashboard>
   }
 
   Future<void> refresh() async {
+    invalidateRefresh();
     today = DateTime.now();
     resetTimer();
     final next = repo.load(today);
@@ -103,6 +111,7 @@ class _PatientDashboardState extends State<PatientDashboard>
       await refresh();
       return;
     }
+    invalidateRefresh();
     final date = today;
     setState(() => saving = true);
     try {
@@ -269,7 +278,7 @@ class _PatientDashboardState extends State<PatientDashboard>
       child: FutureBuilder<PatientData>(
         future: data,
         builder: (context, s) {
-          if (s.connectionState != ConnectionState.done) {
+          if (!s.hasData && s.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
           }
           if (!s.hasData) {

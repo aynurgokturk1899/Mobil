@@ -32,6 +32,7 @@ AC-P03.2 için şu davranışı test et. Arşivlenen plan aktif listeden çıkar
 
 ```text
 İlaç takibi için günlük alım adımını uygula.
+İlaçlarım sekmesinde A04 gün seçicisini mavi vurguyla kullan. Kartta ilaç adını, saati, dozu ve varsa talimatı ayrı satırlara yerleştir. Bugünün planı varsa alınan ilaç sayısını, toplamı ve ilerleme çubuğunu göster. Diğer günleri salt okunur aç.
 A04 ile haftayı oluştur. Yalnız bugün için mark çağrısında medication değerini true gönder. Plan ve yerel tarih üzerinden taken değerini güncelle. Yanıt beklerken ikinci dokunuşu engelle, hatada eski işareti geri getir.
 AC-P03.3 için şu davranışı test et. Dünkü kayıt bugünü işaretlemez. Ağ hatası sonrasında aynı işlem tekrar denenebilir.
 ```

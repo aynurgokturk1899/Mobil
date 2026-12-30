@@ -8,6 +8,7 @@ import 'package:flutter_application_1/models/user_model.dart';
 class PatientFixture extends PatientRepository {
   PatientFixture() : super(3);
   bool? marked;
+  int loads = 0;
   Map<String, dynamic> profile = {};
   @override
   Future<void> saveProfile(Map<String, dynamic> values) async {
@@ -15,32 +16,36 @@ class PatientFixture extends PatientRepository {
   }
 
   @override
-  Future<PatientData> load(DateTime day) async => PatientData(
-    [
-      {
-        'id': 1,
-        'username': 'Test A',
-        'role': 'DOCTOR',
-        'approved': true,
-        'hospital': 'Test kurumu',
-      },
-      {'id': 2, 'username': 'Test B', 'role': 'DIETITIAN', 'approved': false},
-    ],
-    [
-      {
-        'id': 1,
-        'medication_name': 'Plan A',
-        'day': 0,
-        'period': '09:00:00',
-        'dosage': 'Test',
-      },
-    ],
-    [
-      {'id': 2, 'day': 0, 'meal_name': 'Plan B', 'portion': 'Test'},
-    ],
-    {},
-    profile,
-  );
+  Future<PatientData> load(DateTime day) async {
+    loads++;
+    return PatientData(
+      [
+        {
+          'id': 1,
+          'username': 'Test A',
+          'role': 'DOCTOR',
+          'approved': true,
+          'hospital': 'Test kurumu',
+        },
+        {'id': 2, 'username': 'Test B', 'role': 'DIETITIAN', 'approved': false},
+      ],
+      [
+        {
+          'id': 1,
+          'medication_name': 'Plan A',
+          'day': 0,
+          'period': '09:00:00',
+          'dosage': 'Test',
+        },
+      ],
+      [
+        {'id': 2, 'day': 0, 'meal_name': 'Plan B', 'portion': 'Test'},
+      ],
+      {},
+      profile,
+    );
+  }
+
   @override
   Future<void> mark(bool medication, int id, DateTime day, bool value) async {
     marked = value;
@@ -105,6 +110,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    final before = repo.loads;
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
+    expect(repo.loads, before + 1);
     await tester.tap(find.text('Merhaba, Test'));
     await tester.pumpAndSettle();
     final fields = find.byType(TextFormField);

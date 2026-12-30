@@ -1,3 +1,5 @@
+import '../visible_refresh.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../repositories/message_repository.dart';
@@ -14,13 +16,25 @@ class PatientMessagesScreen extends StatefulWidget {
   State<PatientMessagesScreen> createState() => _PatientMessagesScreenState();
 }
 
-class _PatientMessagesScreenState extends State<PatientMessagesScreen> {
+class _PatientMessagesScreenState extends State<PatientMessagesScreen>
+    with VisibleRefresh<PatientMessagesScreen> {
+  @override
+  void initState() {
+    super.initState();
+    poll(
+      () => !busy,
+      () => widget.messages.conversation(peer),
+      (value) => history = Future.value(value),
+    );
+  }
+
   final input = TextEditingController();
   int get peer => widget.expert['id'];
   late Future<List<RecordData>> history = widget.messages.conversation(peer);
   String? key;
   bool busy = false;
   void refresh() {
+    invalidateRefresh();
     setState(() {
       history = widget.messages.conversation(peer);
     });
@@ -77,7 +91,7 @@ class _PatientMessagesScreenState extends State<PatientMessagesScreen> {
             child: FutureBuilder<List<RecordData>>(
               future: history,
               builder: (context, s) {
-                if (s.connectionState != ConnectionState.done) {
+                if (!s.hasData && s.connectionState != ConnectionState.done) {
                   return const Center(child: CircularProgressIndicator());
                 }
                 if (!s.hasData) {

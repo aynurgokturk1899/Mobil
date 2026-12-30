@@ -49,6 +49,8 @@ AC-A06.3 için şu davranışı test et. Çalıştırılmayan testler bekliyor o
 - [lib/main.dart](../../lib/main.dart)
 - [test/widget_test.dart](../../test/widget_test.dart)
 
+Boş haftada tek açıklama çıktığını, gün değişince yalnız o güne ait kartların göründüğünü ve Bugün düğmesinin işaretleme kontrollerini geri getirdiğini doğrula. Diyetisyen formunda hazır bir öğün seç, özel porsiyon yaz ve iki satırlı yemek listesini kaydet. Düzenlemede satır sonlarının korunduğunu ve hastanın aynı listeyi gördüğünü kontrol et.
+
 Hasta profilini 360 px genişlikte aç. Geçersiz ölçüde kayıt yapılmadığını, virgüllü boyun sayıya dönüştüğünü ve güncel adın karşılama kartında göründüğünü doğrula. Ayrıca tarih temizleme, çakışan telefon, kaydetmeden geri dönme ve ayrı e-posta doğrulama akışlarını sınayın.
 
 [Test planına](../07-test-scenarios.md) göre doğrula. Değişen yolları, komutları ve açık kalan kriterleri [günlüğe](README.md) kaydet.

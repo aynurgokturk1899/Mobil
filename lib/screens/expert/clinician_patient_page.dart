@@ -1,3 +1,4 @@
+import '../visible_refresh.dart';
 import 'meal_plan_form.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -24,7 +25,14 @@ class ClinicianPatientPage extends StatefulWidget {
   State<ClinicianPatientPage> createState() => _ClinicianPatientPageState();
 }
 
-class _ClinicianPatientPageState extends State<ClinicianPatientPage> {
+class _ClinicianPatientPageState extends State<ClinicianPatientPage>
+    with VisibleRefresh<ClinicianPatientPage> {
+  @override
+  void initState() {
+    super.initState();
+    poll(() => chat && !busy, fetch, (value) => data = Future.value(value));
+  }
+
   int get id => widget.patient['id'];
   bool get chat => widget.page == 4;
   bool get diet => widget.repository.dietitian;
@@ -38,6 +46,7 @@ class _ClinicianPatientPageState extends State<ClinicianPatientPage> {
       ? widget.repository.conversation(id)
       : widget.repository.plans(id, medication);
   void refresh() {
+    invalidateRefresh();
     setState(() {
       data = fetch();
     });
@@ -164,7 +173,7 @@ class _ClinicianPatientPageState extends State<ClinicianPatientPage> {
             child: FutureBuilder<List<RecordData>>(
               future: data,
               builder: (context, s) {
-                if (s.connectionState != ConnectionState.done) {
+                if (!s.hasData && s.connectionState != ConnectionState.done) {
                   return const Center(child: CircularProgressIndicator());
                 }
                 if (!s.hasData) {

@@ -33,6 +33,7 @@ AC-A04.2 için şu davranışı test et. Aynı id değerli ilaç ve öğün birb
 ```text
 Takvim ve panel hesapları için panel özeti adımını uygula.
 Bugünkü tamamlanan ve toplam plan sayılarını göster. Plan yoksa boş durum sun. Gün değiştiğinde ve uygulama tekrar öne geldiğinde özeti yenile.
+İlaçlarım ve Yemekler sekmelerinde pazartesiden pazara yedi günlük bir seçici göster. Bugün seçili açılsın. Planlı günleri noktayla belirt. Yalnız seçilen günün kartlarını göster. Başka bir günde Bugün düğmesiyle geri dönüş sun. Hafta boşsa tek açıklama göster. Yalnız seçilen gün boşsa kullanıcıyı noktalı günlere yönlendir.
 AC-A04.3 için şu davranışı test et. İki plandan biri tamamlanmışsa 1/2 görünür.
 ```
 
