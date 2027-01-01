@@ -12,32 +12,12 @@ DropdownButtonFormField kullan. İlk değer “Her gün”. Açık menü örnekt
 Her gün, Pazartesi, Salı, Çarşamba, Perşembe, Cuma, Cumartesi, Pazar sırasını 0–7 ile eşleştir. Metin girişine izin verme.
 
 ## Kabul
-Pazar seçiminde kayıt alanı day=7 olmalı. Dışarı dokunup kapatmak önceki seçimi ve metinleri korur.
+Pazar seçiminde kayıt alanı gün değeri 7 olmalı. Dışarı dokunup kapatmak önceki seçimi ve metinleri korur.
 
 ## Görsel referans
 
 ![21_Gun](../Visual/21_Gun.png)
 
-### Flutter referansı · meal_plan_form.dart
+## Uygulama ayrıntıları
 
-Aşağıdaki kesitteki değerler ve koşullar bağlayıcıdır. İlgili bileşene uygula.
-
-```dart
-                widget.patient['username'],
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 20),
-              DropdownButtonFormField<int>(
-                initialValue: day,
-                decoration: const InputDecoration(
-                  labelText: 'Gün',
-                  border: OutlineInputBorder(),
-                ),
-                items: [
-                  for (final e in planDays.indexed)
-                    DropdownMenuItem(value: e.$1, child: Text(e.$2)),
-                ],
-                onChanged: busy ? null : (v) => day = v ?? 0,
-              ),
-              for (final e in fields.entries) ...[
-```
+Pazartesi ile Pazar arasındaki yedi günün her birini ve Her gün seçeneğini sırayla dene. Önceki değeri yalnız yeni satır seçildiğinde değiştir. Kaydı yeniden açtığında aynı etiket görünmeli.

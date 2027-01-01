@@ -14,28 +14,22 @@ Mevcut kodu incele ve yalnız eksik davranışı tamamla. Canlı veriyi değişt
 
 ### P03.1 – Plan formu
 
-```text
 İlaç takibi için plan formu adımını uygula.
 Onaylı hastada ilaç adı, doz, saat, gün, başlangıç, isteğe bağlı bitiş ve talimat alanlarını aç. Boş ad ve dozu, ters tarih aralığını reddet. doctor_id değerini oturumdan doğrula.
 AC-P03.1 için şu davranışı test et. Aynı başlangıç ve bitiş günü kabul edilir.
-```
 
 ### P03.2 – Plan değişikliği
 
-```text
 İlaç takibi için plan değişikliği adımını uygula.
 Düzenlemede mevcut alanları doldur. Sunucuda yalnız plan sahibi doktorun değişikliğine izin ver. Arşivleme öncesi teyit al ve archived_at kullan. Önceki alım kayıtlarını koru.
 AC-P03.2 için şu davranışı test et. Arşivlenen plan aktif listeden çıkar ve önceki kayıtlar silinmez.
-```
 
 ### P03.3 – Günlük alım
 
-```text
 İlaç takibi için günlük alım adımını uygula.
 İlaçlarım sekmesinde A04 gün seçicisini mavi vurguyla kullan. Kartta ilaç adını, saati, dozu ve varsa talimatı ayrı satırlara yerleştir. Bugünün planı varsa alınan ilaç sayısını, toplamı ve ilerleme çubuğunu göster. Diğer günleri salt okunur aç.
 A04 ile haftayı oluştur. Yalnız bugün için mark çağrısında medication değerini true gönder. Plan ve yerel tarih üzerinden taken değerini güncelle. Yanıt beklerken ikinci dokunuşu engelle, hatada eski işareti geri getir.
 AC-P03.3 için şu davranışı test et. Dünkü kayıt bugünü işaretlemez. Ağ hatası sonrasında aynı işlem tekrar denenebilir.
-```
 
 ## Kabul kriterleri
 

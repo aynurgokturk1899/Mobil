@@ -20,28 +20,6 @@ Aynı satıra hızlı çift dokunmada tek güncelleme bekle. Ana Sayfa'ya dönü
 
 ![19_Bos_Onaylar](../Visual/19_Bos_Onaylar.png)
 
-### Flutter referansı · clinician_panel.dart
+## Uygulama ayrıntıları
 
-Aşağıdaki kesitteki değerler ve koşullar bağlayıcıdır. İlgili bileşene uygula.
-
-```dart
-                  ],
-                  if (tab == 1) ...[
-                    heading('Onay Bekleyenler', d.requests.length),
-                    if (d.requests.isEmpty)
-                      empty('Bekleyen bağlantı isteği yok.'),
-                    for (final r in d.requests)
-                      tile(
-                        ListTile(
-                          title: Text(r['username']),
-                          subtitle: Text(dateLabel(r['requested_at'])),
-                          trailing: FilledButton(
-                            onPressed: approving == null
-                                ? () => approve(r['id'])
-                                : null,
-                            child: Text(approving == r['id'] ? '…' : 'Onayla'),
-                          ),
-                        ),
-                      ),
-                  ] else ...[
-```
+Başvuruları ad ve istek tarihine göre tanınabilir yap. Onayla seçildiğinde ilgili satırda işlem göstergesi kullan. Son başarılı onaydan sonra “Bekleyen bağlantı isteği yok.” durumuna geç. Başarısız isteği listeden kaldırma.

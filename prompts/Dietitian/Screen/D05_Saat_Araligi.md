@@ -18,18 +18,6 @@ Dolgulu girişin sağında aşağı ok. PopupMenuButton ile altı satır aç. Sa
 
 ![10_Saat](../Visual/10_Saat.png)
 
-### Flutter referansı · meal_plan_form.dart
+## Uygulama ayrıntıları
 
-Aşağıdaki kesitteki değerler ve koşullar bağlayıcıdır. İlgili bileşene uygula.
-
-```dart
-    'time_range': [
-      '07:00 – 09:00',
-      '10:00 – 11:00',
-      '12:00 – 14:00',
-      '15:00 – 16:00',
-      '18:00 – 20:00',
-      '21:00 – 22:00',
-    ],
-  };
-```
+Sırayla 07:00 – 09:00, 10:00 – 11:00, 12:00 – 14:00, 15:00 – 16:00, 18:00 – 20:00 ve 21:00 – 22:00 öner. Boş bırakılabilsin.

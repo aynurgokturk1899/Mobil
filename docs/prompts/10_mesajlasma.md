@@ -14,27 +14,21 @@ Mevcut kodu incele ve yalnız eksik davranışı tamamla. Canlı veriyi değişt
 
 ### P05.1 – Konuşma seçimi
 
-```text
 Mesajlaşma için konuşma seçimi adımını uygula.
 Onaylı bağlantıları listele. Seçilen kişi ile oturum sahibinin iki yöndeki mesajlarını getir. sent_at ve eşitlikte id ile sırala. Kişi değişince önceki isteğin geç sonucunu yok say.
 AC-P05.1 için şu davranışı test et. B konuşması açıkken A yanıtı gelirse B listesi değişmez.
-```
 
 ### P05.2 – Gönderim
 
-```text
 Mesajlaşma için gönderim adımını uygula.
 Boşlukları kırp. Boş içeriği reddet. Yeni mesaj için bir client_id üret ve belirsiz ağ sonucunda tekrar denerken aynı değeri kullan. Sunucuda göndereni ve bağlantıyı doğrula. Başarıdan sonra metni temizle.
 AC-P05.2 için şu davranışı test et. Aynı gönderim iki kez ulaşsa da tek satır tutulur.
-```
 
 ### P05.3 – Yenileme
 
-```text
 Mesajlaşma için yenileme adımını uygula.
 Her iki ekrana elle yenileme ekle. İlk yükleme, boş konuşma ve bağlantı hatasını ayır. Bağlantı iptalinde geçmişi görünümden temizle, gönderimi kapat. Mesaj içeriğini hata kaydına yazma.
 AC-P05.3 için şu davranışı test et. İptal edilmiş bağlantıyla yeni mesaj yazılamaz.
-```
 
 ## Kabul kriterleri
 

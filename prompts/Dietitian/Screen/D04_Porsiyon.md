@@ -18,19 +18,6 @@ Sırayı ve işaretleri koru. ½ porsiyon, 1 porsiyon, 1,5 porsiyon, 2 porsiyon,
 
 ![09_Porsiyon](../Visual/09_Porsiyon.png)
 
-### Flutter referansı · meal_plan_form.dart
+## Uygulama ayrıntıları
 
-Aşağıdaki kesitteki değerler ve koşullar bağlayıcıdır. İlgili bileşene uygula.
-
-```dart
-    'portion': [
-      '½ porsiyon',
-      '1 porsiyon',
-      '1,5 porsiyon',
-      '2 porsiyon',
-      '1 kase',
-      '1 tabak',
-      '1 adet',
-      '1 dilim',
-    ],
-```
+Sırayla ½ porsiyon, 1 porsiyon, 1,5 porsiyon, 2 porsiyon, 1 kase, 1 tabak, 1 adet ve 1 dilim öner.

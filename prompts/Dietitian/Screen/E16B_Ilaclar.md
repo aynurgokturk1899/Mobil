@@ -18,36 +18,6 @@ Satır page 3 olarak E21 açar. Yemek formuna geçmez. Geri dönünce İlaçlar 
 
 ![15_Ilaclar](../Visual/15_Ilaclar.png)
 
-### Flutter referansı · clinician_panel.dart
+## Uygulama ayrıntıları
 
-Aşağıdaki kesitteki değerler ve koşullar bağlayıcıdır. İlgili bileşene uygula.
-
-```dart
-                    heading(
-                      tab == 4
-                          ? 'Mesaj gönder'
-                          : diet
-                          ? 'Aktif Danışanlarım'
-                          : 'Kayıtlı Hastalarım',
-                      d.patients.length,
-                    ),
-                    if (d.patients.isEmpty)
-                      empty(
-                        diet
-                            ? 'Henüz onaylı danışanınız yok.'
-                            : 'Henüz onaylı hastanız yok.',
-                      ),
-                    for (final p in d.patients)
-                      if (tab == 0)
-                        patientCard(p)
-                      else
-                        tile(
-                          ListTile(
-                            leading: avatar(p),
-                            title: Text(p['username']),
-                            trailing: const Icon(Icons.chevron_right),
-                            onTap: () => open(p, tab),
-                          ),
-                        ),
-                  ],
-```
+İkincil çizelgeye geçişte kişi seçimini koru. Yetkisiz ekleme, düzenleme ve arşiv eylemi gösterme.

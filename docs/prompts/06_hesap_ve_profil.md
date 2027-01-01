@@ -20,27 +20,21 @@ Mevcut kodu incele ve yalnız eksik davranışı tamamla. Canlı veriyi değişt
 
 ### P01.1 – Kayıt
 
-```text
 Hesap ve profil için kayıt adımını uygula.
 Kayıt formunda iletişim alanlarını contact_fields.dart ile doğrula. Uzman talebini profil rolünden ayrı tut. Doğrulama gerekiyorsa bekleme durumunu, eksik profilde kurulumu göster. Başarısız istekte parolayı günlüğe yazma.
 AC-P01.1 için şu davranışı test et. Uzman talebi onaylanmadan uzman paneli açılmaz.
-```
 
 ### P01.2 – Oturum
 
-```text
 Hesap ve profil için oturum adımını uygula.
 AuthWrapper içinde oturum değişince eski profil sonucunu geçersiz kıl. profile ile sunucudaki rolü oku. Yüklenirken panel gösterme. Ağ hatasında yeniden deneme sun. logout sonrası korumalı rotaları temizle.
 AC-P01.2 için şu davranışı test et. A hesabından B hesabına geçilince A profili görünmez.
-```
 
 ### P01.3 – Profil ve kurtarma
 
-```text
 Hesap ve profil için profil ve kurtarma adımını uygula.
 E4 özetinden E5 düzenlemeye geç. İzinli alanları gönder, rol ve auth_id değişikliklerini sunucuda reddet. E3 parola yenilemede mevcut kimlik akışıyla uyumlu dönüş bağlantısını doğrula. Hesabın varlığını açıklamayan yanıt göster.
 AC-P01.3 için şu davranışı test et. İptal edilen düzenleme özeti değiştirmez. Geçersiz dönüş bağlantısı oturum açmaz.
-```
 
 ## Kabul kriterleri
 
@@ -68,11 +62,9 @@ AC-P01.3 için şu davranışı test et. İptal edilen düzenleme özeti değiş
 
 ### P01.4 – Hastane seçimi
 
-```text
 Doktor ve diyetisyen kaydında public.hospitals tablosundan aktif adları sırala.
 Serbest metin kabul etme. Liste boşsa veya bağlantı kesilirse yenileme sun.
 Hastadan kurum isteme. Profil oluşurken seçilen adı sunucuda doğrula.
 Başvuruyu P10 yönetici listesine beklemede ekle. Onayda kurumu profile aktar.
-```
 
 - **AC-P01.4** Aktif hastane seçmeden uzman kaydı yapılamaz. Hasta kaydı listeye bağlı değildir. Yönetici seçilen adı görür.

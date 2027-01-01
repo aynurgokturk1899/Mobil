@@ -12,26 +12,6 @@ Son tur tamamlanınca üst başlığı Sonuçlar yap. Ortada altın kupa, Oyun b
 
 ![Oyun sonu](../Visual/18_Sonuc.png)
 
-## game_room_screen.dart referansı
+## Uygulama ayrıntıları
 
-
-```dart
-    if (g.ended) {
-      return centerList([
-        const Icon(Icons.emoji_events_rounded, color: _gold, size: 60),
-        const Text(
-          'Oyun bitti',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-        ),
-        Text(
-          '${g.total} tur • ${g.score} takım puanı',
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 16),
-        for (final result in g.results.reversed)
-          Padding(padding: const EdgeInsets.all(6), child: Text(result)),
-        action('Ana menü', Icons.home_rounded, leave, primary: true),
-      ]);
-    }
-```
+Kupa 60 dp, başlık 24 sp kalın olsun. Puandan sonra 16 dp boşluk, her sonuç çevresinde 6 dp pay bırak. Ana menü düğmesini birincil renkte göster. 10 turda son satıra kaydırılabildiğini doğrula.

@@ -27,67 +27,6 @@ Açılışta gelen kutusunu yenile. LinearProgressIndicator, “Okunmamış mesa
 
 ![13_Bildirimler](../Visual/13_Bildirimler.png)
 
-### Flutter referansı · message_inbox.dart
+## Uygulama ayrıntıları
 
-Aşağıdaki kesitteki değerler ve koşullar bağlayıcıdır. İlgili bileşene uygula.
-
-```dart
-
-Future<void> showInbox(
-  BuildContext context,
-  Inbox inbox,
-  void Function(RecordData) open,
-) async {
-  unawaited(inbox.fetch());
-  final person = await showModalBottomSheet<RecordData>(
-    context: context,
-    showDragHandle: true,
-    builder: (sheet) => SafeArea(
-      child: ListenableBuilder(
-        listenable: inbox,
-        builder: (_, child) {
-          final items = inbox.threads.where(
-            (r) => inbox.count(r['sender_id']) > 0,
-          );
-          return ListView(
-            shrinkWrap: true,
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-            children: [
-              Text(
-                'Bildirimler',
-                style: Theme.of(sheet).textTheme.headlineSmall,
-              ),
-              const SizedBox(height: 14),
-              if (inbox.failed)
-                TextButton(
-                  onPressed: inbox.fetch,
-                  child: const Text('Mesajlar güncellenemedi. Tekrar dene'),
-                )
-              else if (!inbox.loaded)
-                const LinearProgressIndicator()
-              else if (items.isEmpty)
-                const Text('Okunmamış mesajın yok.'),
-              for (final row in items)
-                ListTile(
-                  leading: const CircleAvatar(
-                    child: Icon(Icons.mark_email_unread_outlined),
-                  ),
-                  title: Text(inbox.name(row)),
-                  subtitle: Text(
-                    "${inbox.count(row['sender_id'])} okunmamış mesaj",
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.pop(sheet, <String, dynamic>{
-                    'id': row['sender_id'],
-                    'username': inbox.name(row),
-                  }),
-                ),
-            ],
-          );
-        },
-      ),
-    ),
-  );
-  if (person != null && context.mounted) open(person);
-}
-```
+Alt panelde solda ve sağda 16 dp, altta 24 dp pay bırak. Bildirimler başlığından sonra 14 dp boşluk kullan. Okunmamış mesajı olan kişiler için simge, ad, okunmamış adet ve sağ ok göster. Satıra dokununca paneli kapat ve seçilen konuşmayı aç. Dışarı dokunarak kapatıldığında konuşma açma.

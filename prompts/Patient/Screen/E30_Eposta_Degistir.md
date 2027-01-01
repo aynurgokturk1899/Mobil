@@ -27,58 +27,6 @@ Vazgeç ağ isteği oluşturmaz. Başarısız işlemde “E-posta değişikliği
 
 ![09_Eposta](../Visual/09_Eposta.png)
 
-### Flutter referansı · patient_profile.dart
+## Uygulama ayrıntıları
 
-Aşağıdaki kesitteki değerler ve koşullar bağlayıcıdır. İlgili bileşene uygula.
-
-```dart
-  Future<void> changeEmail() async {
-    String email = '';
-    final key = GlobalKey<FormState>();
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('E-postayı değiştir'),
-        content: Form(
-          key: key,
-          child: TextFormField(
-            keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(labelText: 'Yeni e-posta'),
-            onChanged: (v) => email = v.trim(),
-            validator: (_) =>
-                !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email) ||
-                    email.toLowerCase() == widget.user.email.toLowerCase()
-                ? 'Farklı ve geçerli bir adres girin'
-                : null,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Vazgeç'),
-          ),
-          FilledButton(
-            onPressed: () {
-              if (key.currentState!.validate()) Navigator.pop(ctx, true);
-            },
-            child: const Text('Doğrulama iste'),
-          ),
-        ],
-      ),
-    );
-    if (!mounted || confirmed != true) return;
-    setState(() => saving = true);
-    var message =
-        'Değişiklik istendi. Mevcut ve yeni adresinize gelen doğrulama bağlantılarını kontrol edin.';
-    try {
-      await widget.repo.requestEmail(email);
-    } catch (_) {
-      message = 'E-posta değişikliği başlatılamadı. Tekrar deneyin.';
-    }
-    if (!mounted) return;
-    setState(() => saving = false);
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
-  }
-
-```
+Yeni adresin baş ve son boşluklarını temizle. Boşluk, eksik alan adı veya mevcut adresle aynı değer varsa “Farklı ve geçerli bir adres girin” göster. Vazgeç işlemi doğrulama isteği göndermemeli.

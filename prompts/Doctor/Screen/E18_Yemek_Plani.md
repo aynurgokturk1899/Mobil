@@ -18,42 +18,6 @@ Ekleme, düzenleme, arşivleme ve tamamlanma kutusu yoktur. Güncelleme yalnız 
 
 ![16_Yemek_Plani](../Visual/16_Yemek_Plani.png)
 
-### Flutter referansı · clinician_patient_page.dart
+## Uygulama ayrıntıları
 
-Aşağıdaki kesitteki değerler ve koşullar bağlayıcıdır. İlgili bileşene uygula.
-
-```dart
-                      );
-                    }
-                    final day = planDays[row['day']];
-                    final details = medication
-                        ? [
-                            "${row['dosage']} · $day · ${row['period'].toString().substring(0, 5)}",
-                            dateLabel(row['start_date']) +
-                                (row['end_date'] == null
-                                    ? ' itibarıyla'
-                                    : ' – ${dateLabel(row['end_date'])}'),
-                            if (row['instruction'] != null) row['instruction'],
-                          ]
-                        : [
-                            "$day · ${row['portion']}",
-                            if (row['time_range'] != null) row['time_range'],
-                            if (row['description'] != null) row['description'],
-                            if (row['calories'] != null)
-                              "${row['calories']} kcal",
-                          ];
-                    return Card(
-                      child: Column(
-                        children: [
-                          ListTile(
-                            title: Text(
-                              row[medication ? 'medication_name' : 'meal_name'],
-                            ),
-                            subtitle: Text(details.join('\n')),
-                          ),
-                          if (editable &&
-                              row[widget.repository.ownerColumn] ==
-                                  widget.repository.clinician)
-                            Wrap(
-                              children: [
-```
+Yenileme sırasında seçili kişiyi koru. Veri alınamadığında “Yüklenemedi. Tekrar dene”, boş listede “Aktif plan yok.” göster. Liste çevresinde 12 dp bırak. Başka uzmana ait planı görüntülerken kayıt değiştirme düğmelerini gizle.

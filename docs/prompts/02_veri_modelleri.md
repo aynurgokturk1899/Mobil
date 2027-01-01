@@ -14,27 +14,21 @@ Mevcut kodu incele ve yalnız eksik davranışı tamamla. Canlı veriyi değişt
 
 ### A02.1 – Profil
 
-```text
 Veri modelleri için profil adımını uygula.
 UserModel ile users satırını karşılaştır. auth_id UUID ile sayısal profil id değerini ayır. Boş olabilen iletişim alanlarını koru. Bilinmeyen rolde ayrıcalıklı panel açma.
 AC-A02.1 için şu davranışı test et. Eksik telefon profil okumasını bozmaz.
-```
 
 ### A02.2 – İlaç
 
-```text
 Veri modelleri için ilaç adımını uygula.
 MedicationModel ve aktif repository satır tiplerini karşılaştır. Plan kimliği, doz, saat, gün, başlangıç ve nullable bitişi eşleştir. Tarih alanlarını saat dilimi dönüşümüyle kaydırma.
 AC-A02.2 için şu davranışı test et. Bitişsiz plan dönüşümden sonra bitişsiz kalır.
-```
 
 ### A02.3 – Öğün
 
-```text
 Veri modelleri için öğün adımını uygula.
 MealModel ve panelde kullanılan kayıt tiplerini incele. Porsiyon, gün, açıklama, kalori ve saat aralığını eşleştir. Günlük tüketimi plan nesnesinden ayrı tut. Kullanılmayan modelleri çoğaltma.
 AC-A02.3 için şu davranışı test et. Boş kalori ile sıfır kalori farklı değerler olarak korunur.
-```
 
 ## Kabul kriterleri
 

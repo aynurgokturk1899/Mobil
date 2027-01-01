@@ -18,24 +18,6 @@ Kaydet aynı id için güncelleme yapmalı. E17'de ikinci kart oluşmamalı. Di�
 
 ![13_Duzenle](../Visual/13_Duzenle.png)
 
-### Flutter referansı · clinician_patient_page.dart
+## Uygulama ayrıntıları
 
-Aşağıdaki kesitteki değerler ve koşullar bağlayıcıdır. İlgili bileşene uygula.
-
-```dart
-class _PlanFormState extends State<_PlanForm> {
-  final form = GlobalKey<FormState>();
-  late final values = <String, dynamic>{
-    for (final k in ['medication_name', 'dosage', 'instruction'])
-      k: widget.row?[k] ?? '',
-  };
-  late int day = widget.row?['day'] ?? 0;
-  late String time =
-      widget.row?['period']?.toString().substring(0, 5) ?? '09:00';
-  late String start =
-      widget.row?['start_date'] ??
-      DateTime.now().toIso8601String().split('T').first;
-  late String? end = widget.row?['end_date'];
-  bool busy = false;
-  String? error;
-```
+Kayıt kimliğini koru. Bir alanı değiştirip kaydettiğinde yeni satır oluşmamalı. Vazgeç işlemi son kaydedilen değerleri korumalı.

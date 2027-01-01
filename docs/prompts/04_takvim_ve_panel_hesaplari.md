@@ -14,28 +14,22 @@ Mevcut kodu incele ve yalnız eksik davranışı tamamla. Canlı veriyi değişt
 
 ### A04.1 – Gün seçimi
 
-```text
 Takvim ve panel hesapları için gün seçimi adımını uygula.
 Testte sabitlenebilen bir yerel tarih kullan. Gün 0 ve o günün ISO numarasına ait planları seç. Arşivlenenleri çıkar. İlaç başlangıç ve bitişini dahil et.
 AC-A04.1 için şu davranışı test et. Pazartesi için 0 ve 1 görünür, 2 görünmez.
-```
 
 ### A04.2 – Tamamlanma
 
-```text
 Takvim ve panel hesapları için tamamlanma adımını uygula.
 Günlük kaydı plan türü, plan kimliği ve local_date ile eşleştir. Yalnız tamamlananları say. İlaç ve öğün sayaçlarını ayrı hesapla.
 AC-A04.2 için şu davranışı test et. Aynı id değerli ilaç ve öğün birbirini işaretlemez.
-```
 
 ### A04.3 – Panel özeti
 
-```text
 Takvim ve panel hesapları için panel özeti adımını uygula.
 Bugünkü tamamlanan ve toplam plan sayılarını göster. Plan yoksa boş durum sun. Gün değiştiğinde ve uygulama tekrar öne geldiğinde özeti yenile.
 İlaçlarım ve Yemekler sekmelerinde pazartesiden pazara yedi günlük bir seçici göster. Bugün seçili açılsın. Planlı günleri noktayla belirt. Yalnız seçilen günün kartlarını göster. Başka bir günde Bugün düğmesiyle geri dönüş sun. Hafta boşsa tek açıklama göster. Yalnız seçilen gün boşsa kullanıcıyı noktalı günlere yönlendir.
 AC-A04.3 için şu davranışı test et. İki plandan biri tamamlanmışsa 1/2 görünür.
-```
 
 ## Kabul kriterleri
 

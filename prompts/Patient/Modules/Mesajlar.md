@@ -1,74 +1,26 @@
 # Gelen kutusu ve konuşma
 
-Gelen son 200 mesajı id azalan sırada al. Her gönderen için en yeni mesajı kullan. Okunmamış sayısı son görülen id'den büyük satırların sayısı. Yeni oturumda eski hastanın rozetini kullanma. Mesaj listesindeki saat cihazın yerel biçiminde, eski tarih gün.ay biçiminde. Aynı konuşma hem zil hem kişi kartından açılır. Yeni mesaj eklenince listeyi yenile. Görünür sohbetin karşı tarafı dışındaki satırları okundu sayma.
+## Amaç
 
-Sohbet sorgusu iki yönü kapsar. sent_at ve id azalan sıralama ile ters liste kullan. Aynı yazmayı yeniden denerken client_id korunsun. Sunucu hatası halinde taslağı temizleme.
+Uzman ile yapılan konuşmaya mesaj listesinden ve bildirim panelinden ulaşılmasını sağla. İki girişte de aynı konuşmayı ve okunmamış sayısını göster.
 
+## Gelen kutusu
 
-### Flutter referansı · message_inbox.dart
+- Yalnız oturum sahibine gönderilmiş son 200 mesajı, kayıt numarası en büyük olandan başlayarak getir. Her gönderen için en yeni mesajı tek satırda göster.
+- Kişi adını onaylı uzman bağlantısından çöz. Başlangıçta panelle gelen mesajları kullan. Gelen kutusu hazır olunca bütün sekmeleri aynı güncel listeye bağla.
+- Her kişi için son görülen mesaj numarasını ayrı tut. Bundan daha büyük numaralı gelen mesajları say. Satırdaki rozet yalnız o kişiyi, zil tüm okunmamış mesajları temsil eder. Sıfırda rozeti gizle, 99 üzerindeki değerlerde “99+” göster.
+- Bildirimler açıldığında veriyi yenile ve yalnız okunmamış konuşmaları listele. Yüklenirken doğrusal ilerleme göstergesi, hata halinde “Mesajlar güncellenemedi. Tekrar dene”, boşken “Okunmamış mesajın yok.” göster.
 
-Aşağıdaki kesitteki değerler ve koşullar bağlayıcıdır. İlgili bileşene uygula.
+## Konuşma ve gönderim
 
-```dart
-class ConversationPreview extends StatelessWidget {
-  const ConversationPreview(this.inbox, this.person, this.open, {super.key});
-  final Inbox inbox;
-  final RecordData person;
-  final VoidCallback open;
-  @override
-  Widget build(BuildContext context) {
-    final id = person['id'];
-    final row = inbox.latest(id);
-    final n = inbox.count(id);
-    final doctor = person['role'] == 'DOCTOR';
-    final tint = doctor ? const Color(0xff1658ac) : const Color(0xff10765b);
-    final time = row == null ? null : DateTime.parse(row['sent_at']).toLocal();
-    return Card(
-      color: Colors.white,
-      elevation: 0,
-      margin: const EdgeInsets.only(bottom: 10),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        leading: CircleAvatar(
-          backgroundColor: tint.withAlpha(24),
-          child: Icon(
-            doctor ? Icons.medical_services_outlined : Icons.eco_outlined,
-            color: tint,
-          ),
-        ),
-        title: Text(
-          person['username'],
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontWeight: n > 0 ? FontWeight.w800 : FontWeight.w600,
-          ),
-        ),
-        subtitle: Text(
-          row?['content'] ?? (doctor ? 'Doktor' : 'Diyetisyen'),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: n > 0 ? tint : Colors.black54),
-        ),
-        trailing: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (time != null)
-              Text(
-                DateUtils.isSameDay(time, DateTime.now())
-                    ? TimeOfDay.fromDateTime(time).format(context)
-                    : '${time.day}.${time.month}',
-                style: const TextStyle(fontSize: 11),
-              ),
-            if (n > 0)
-              Badge(label: Text('$n'))
-            else
-              const Icon(Icons.chevron_right, size: 18),
-          ],
-        ),
-        onTap: open,
-      ),
-    );
-  }
-}
-```
+1. Seçilen kişiyle her iki yöndeki mesajları getir. Gönderim zamanı eşitse büyük kayıt numarasını daha yeni kabul et. En yeni mesaj ekranın altında görünsün.
+2. Yalnız ekranda açık olan konuşmadaki görülen gelen mesajları okundu say. Uygulama arka plandayken veya yalnız bildirim paneli açıldığında sayaçları sıfırlama.
+3. Göndereni oturumdan, alıcıyı seçilen kişiden al. Yeni mesaj için güvenli rastgele 16 baytı 32 onaltılık karakterle ifade eden bir kimlik üret. Mesaj metniyle birlikte bu kimliği messages tablosunun client_id alanına kaydet.
+4. Gönderim başarısızsa taslağı koru. Aynı gönderimi yeniden denerken kimliği değiştirme. Tekillik ihlalinde aynı mesajı ikinci kez oluşturma. Diğer hatalarda yeniden deneme sun.
+5. Yeni mesajda listeyi yenile. Hesap değiştiğinde eski kullanıcının konuşmalarını ve rozetlerini kaldır.
+
+## Kabul örneği
+
+İlk kişiden iki, ikinci kişiden bir okunmamış mesaj geldiğinde zil 3 göstermeli. İlk konuşmayı açıp mesajları gördüğünde zil 1 olmalı. İkinci kişi bildirimlerde kalmalı. Aynı mesajı bağlantı hatasından sonra tekrar göndermek tek satır oluşturmalı.
+
+Bugünkü mesajların saatini cihazın yerel biçiminde, eski mesajların tarihini gün.ay biçiminde göster. Uzman kartı da aynı konuşmayı açmalı.

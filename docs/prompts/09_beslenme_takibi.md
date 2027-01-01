@@ -14,29 +14,23 @@ Mevcut kodu incele ve yalnız eksik davranışı tamamla. Canlı veriyi değişt
 
 ### P04.1 – Öğün formu
 
-```text
 Beslenme takibi için öğün formu adımını uygula.
 Danışan seçildikten sonra gün listesini Her gün ve haftanın yedi günüyle aç. Öğün adı, porsiyon ve saat aralığı için hazır seçenekler sun. Diyetisyenin kendi değerini de yazabilmesini sağla. Öğün adı ve porsiyonu zorunlu tut. Saat aralığı ve kalori isteğe bağlıdır. Kalori girilmişse negatif olmayan tam sayı iste. Hataları alan altında göster.
 “Bu öğünde ne yenilecek?” başlığı altında çok satırlı Yemek listesi alanı sun. Her yiyeceğin miktarıyla ayrı satıra yazılmasını örnekle göster. Listeyi description alanına kaydet. Başta ve sonda boşlukları temizle, iç satır sonlarını koru. Düzenlemede eski açıklamaları aynı alana yükle.
 AC-P04.1 için şu davranışı test et. Boş porsiyonla kayıt çağrısı yapılmaz. Kalori boş bırakılabilir.
-```
 
 ### P04.2 – Düzenleme ve arşiv
 
-```text
 Beslenme takibi için düzenleme ve arşiv adımını uygula.
 Mevcut öğünü forma yükle. Yalnız oluşturan diyetisyenin onaylı bağlantı üzerinden yazmasına izin ver. Arşivlemeden önce öğün adını göstererek onay al. Doktor görünümünü salt okunur tut.
 AC-P04.2 için şu davranışı test et. Vazgeçildiğinde satır listede kalır.
-```
 
 ### P04.3 – Günlük takip
 
-```text
 Beslenme takibi için günlük takip adımını uygula.
 Yemekler sekmesinde A04 gün seçicisini yeşil vurguyla kullan. Öğün kartında adı, varsa saat aralığını, porsiyonu, varsa Yemek listesi başlığıyla yiyecekleri ve kaloriyi göster. Bugünün planı varsa tamamlanan öğün sayısını, toplamı ve ilerleme çubuğunu göster. Diğer günleri salt okunur aç.
 Hasta haftasında meal_schedule ile meal_logs kayıtlarını plan ve gerçek tarih üzerinden eşleştir. Bugün için mark çağrısında medication değerini false kullan. İşlem bitince yalnız ilgili satırın durumunu yenile.
 AC-P04.3 için şu davranışı test et. Aynı öğünün iki hafta arayla işaretlenmesi iki ayrı tarih üretir.
-```
 
 ## Kabul kriterleri
 

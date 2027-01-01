@@ -27,39 +27,6 @@ Kart ve ikonla ayrı ayrı dene. İkisi de aynı kişiyi düzenlemeli. İptal so
 
 ![01_Hasta_Portali](../Visual/01_Hasta_Portali.png)
 
-### Flutter referansı · patient_dashboard.dart
+## Uygulama ayrıntıları
 
-Aşağıdaki kesitteki değerler ve koşullar bağlayıcıdır. İlgili bileşene uygula.
-
-```dart
-                      Card(
-                        color: Colors.white,
-                        elevation: 0,
-                        margin: EdgeInsets.zero,
-                        child: ListTile(
-                          contentPadding: const EdgeInsets.all(14),
-                          onTap: () => profile(d.profile),
-                          title: Text(
-                            'Merhaba, ${d.profile["username"] ?? widget.user.fullName}',
-                            style: const TextStyle(
-                              fontFamily: 'serif',
-                              fontWeight: FontWeight.bold,
-                              fontSize: 23,
-                              color: _teal,
-                            ),
-                          ),
-                          subtitle: Text(
-                            '${planDays[today.weekday]} · Bugünkü sağlık özetiniz',
-                          ),
-                          trailing: IconButton(
-                            tooltip: 'Profili aç',
-                            onPressed: () => profile(d.profile),
-                            icon: const Icon(
-                              Icons.account_circle_outlined,
-                              color: _teal,
-                              size: 32,
-                            ),
-                          ),
-                        ),
-                      ),
-```
+Profil adında 23 sp serif yazı kullan. “Profili aç” eylemi oturum sahibinin bilgilerini getirsin. Geri dönüldüğünde aynı kartta güncel ad görünsün.

@@ -18,18 +18,6 @@ Kahvaltı seçimi diğer alanları doldurmaz. Elle yazılabilmeli. Boş veya sad
 
 ![08_Ogun_Adi](../Visual/08_Ogun_Adi.png)
 
-### Flutter referansı · meal_plan_form.dart
+## Uygulama ayrıntıları
 
-Aşağıdaki kesitteki değerler ve koşullar bağlayıcıdır. İlgili bileşene uygula.
-
-```dart
-  static const choices = {
-    'meal_name': [
-      'Kahvaltı',
-      'Sabah ara öğünü',
-      'Öğle yemeği',
-      'İkindi ara öğünü',
-      'Akşam yemeği',
-      'Gece ara öğünü',
-    ],
-```
+Önerileri Kahvaltı, Sabah ara öğünü, Öğle yemeği, İkindi ara öğünü, Akşam yemeği ve Gece ara öğünü sırasıyla göster.

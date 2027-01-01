@@ -14,27 +14,21 @@ Mevcut kodu incele ve yalnız eksik davranışı tamamla. Canlı veriyi değişt
 
 ### P07.1 – Kayıt
 
-```text
 Su takibi için kayıt adımını uygula.
 E11 ekranında mililitre alanı ve kaydet eylemi oluştur. amount_ml pozitif tam sayı olmalı. Hasta kimliğini oturumdan doğrula. Yazma sürerken düğmeyi kapat.
 AC-P07.1 için şu davranışı test et. 0, -1 ve 1,5 reddedilir. 250 kabul edilir.
-```
 
 ### P07.2 – Gün görünümü
 
-```text
 Su takibi için gün görünümü adımını uygula.
 Yerel gün başlangıcı ile ertesi gün başlangıcını UTC sınırlarına çevir. recorded_at için başlangıcı dahil, üst sınırı hariç tut. Satırları saatleriyle ve toplamı ml cinsinden göster.
 AC-P07.2 için şu davranışı test et. Tam gece yarısı girilen kayıt yalnız yeni gün toplamına katılır.
-```
 
 ### P07.3 – Düzeltme
 
-```text
 Su takibi için düzeltme adımını uygula.
 Satır kimliğiyle düzelt veya teyit sonrasında sil. Başarıda günlük kayıtları ve toplamı birlikte yenile. Hata halinde önceki toplamı koru ve yeniden deneme sun.
 AC-P07.3 için şu davranışı test et. 250 ml kaydı 200 ml olarak değiştirilince toplam 50 ml azalır.
-```
 
 ## Kabul kriterleri
 

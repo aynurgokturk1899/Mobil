@@ -1,6 +1,6 @@
 # G09 • Çizelim kabul testleri
 
-Önce `flutter test test/sketch_test.dart` çalıştır. Aşağıdaki cihaz senaryolarını ayrıca dene. Her satıra cihaz, beklenen, gözlenen ve geçti/kaldı/denenmedi bilgisi ekle.
+Önce test/sketch_test.dart dosyasındaki Flutter testlerini çalıştır. Aşağıdaki cihaz senaryolarını ayrıca dene. Her satıra cihaz, beklenen, gözlenen ve geçti/kaldı/denenmedi bilgisi ekle.
 
 | Senaryo | Beklenen |
 |---|---|

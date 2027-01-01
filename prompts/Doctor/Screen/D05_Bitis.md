@@ -18,28 +18,6 @@ Başlangıçla aynı gün kabul edilir. Daha erken tarih seçilebilse de kaydetm
 
 ![21_Bitis](../Visual/21_Bitis.png)
 
-### Flutter referansı · clinician_patient_page.dart
+## Uygulama ayrıntıları
 
-Aşağıdaki kesitteki değerler ve koşullar bağlayıcıdır. İlgili bileşene uygula.
-
-```dart
-          ListTile(
-            title: const Text('Başlangıç'),
-            trailing: Text(dateLabel(start)),
-            onTap: () => pick(true),
-          ),
-          ListTile(
-            title: Text(
-              end == null ? 'Bitiş tarihi seç' : 'Bitiş: ${dateLabel(end!)}',
-            ),
-            onTap: () => pick(false),
-            trailing: end == null
-                ? null
-                : IconButton(
-                    onPressed: () => setState(() => end = null),
-                    icon: const Icon(Icons.clear),
-                  ),
-          ),
-          if (error != null)
-            Text(
-```
+Bitiş seçilmemişse takvimi başlangıç gününde aç. Temizlendiğinde “Bitiş tarihi seç” yazısına dön.

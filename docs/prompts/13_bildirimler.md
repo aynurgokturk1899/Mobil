@@ -14,27 +14,21 @@ Mevcut kodu incele ve yalnız eksik davranışı tamamla. Canlı veriyi değişt
 
 ### P08.1 – Olay üretimi
 
-```text
 Bildirimler için olay üretimi adımını uygula.
 Bağlantı onayında sunucuda hasta için bildirim oluştur. Mevcut yönetici karar bildirimlerini incele. user_id ve event_key tekilliğini kullan. Yeni bağlantı talebini eski olayla karıştırma. Hassas içerik saklama.
 AC-P08.1 için şu davranışı test et. Aynı onay yeniden işlendiğinde tek bildirim oluşur.
-```
 
 ### P08.2 – Liste ve rozet
 
-```text
 Bildirimler için liste ve rozet adımını uygula.
 E6 ekranına panellerden erişim sağla. Yalnız oturum sahibinin bildirimlerini en yeni önce göster. read_at boş satırları say. Boş listede rozet gösterme.
 AC-P08.2 için şu davranışı test et. Üç kayıttan biri okunmuşsa rozet 2 gösterir.
-```
 
 ### P08.3 – Okuma
 
-```text
 Bildirimler için okuma adımını uygula.
 İlk açılışta yalnız alıcının read_at alanını güncelle. Hedef ekranın güncel yetkisini kontrol et. Erişim kalkmışsa bilgi ver ve listede kal.
 AC-P08.3 için şu davranışı test et. Okunmuş bildirimi tekrar açmak sayacı azaltmaz.
-```
 
 ## Kabul kriterleri
 

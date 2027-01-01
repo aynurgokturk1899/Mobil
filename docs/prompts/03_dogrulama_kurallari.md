@@ -14,27 +14,21 @@ Mevcut kodu incele ve yalnız eksik davranışı tamamla. Canlı veriyi değişt
 
 ### A03.1 – Kimlik alanları
 
-```text
 Doğrulama kuralları için kimlik alanları adımını uygula.
 Giriş ve kayıt için mevcut kimlik kurallarını incele. E-posta çevresindeki boşlukları temizle. Parolayı değiştirme. İsteğe bağlı telefon doluysa mevcut formatı denetle. Alan bazlı Türkçe hata döndür.
 AC-A03.1 için şu davranışı test et. Boş zorunlu alanla kayıt isteği oluşmaz.
-```
 
 ### A03.2 – Plan alanları
 
-```text
 Doğrulama kuralları için plan alanları adımını uygula.
 Gün için 0 veya 1–7 kabul et. İlaçta bitiş başlangıçtan önceyse ve öğünde porsiyon yalnız boşluksa reddet. Aynı koşulları SQL kısıtlarıyla karşılaştır.
 AC-A03.2 için şu davranışı test et. Gün 0 ve 7 geçer, 8 reddedilir.
-```
 
 ### A03.3 – Hata sunumu
 
-```text
 Doğrulama kuralları için hata sunumu adımını uygula.
 İlk geçersiz alana odaklan. Ağ hatasında güvenli girdileri koru. Sunucu hata metni yerine Türkçe mesaj göster. Form kapandıktan sonra durum güncelleme.
 AC-A03.3 için şu davranışı test et. Başarısız istekte kullanıcı düzeltme yapabilir.
-```
 
 ## Kabul kriterleri
 

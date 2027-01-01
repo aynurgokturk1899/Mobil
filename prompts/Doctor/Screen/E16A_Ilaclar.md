@@ -18,36 +18,6 @@ Deneme satırı E17 açar. Geri dönünce İlaçlar seçili kalır. Bekleyen ki�
 
 ![04_Ilaclar](../Visual/04_Ilaclar.png)
 
-### Flutter referansı · clinician_panel.dart
+## Uygulama ayrıntıları
 
-Aşağıdaki kesitteki değerler ve koşullar bağlayıcıdır. İlgili bileşene uygula.
-
-```dart
-                    heading(
-                      tab == 4
-                          ? 'Mesaj gönder'
-                          : diet
-                          ? 'Aktif Danışanlarım'
-                          : 'Kayıtlı Hastalarım',
-                      d.patients.length,
-                    ),
-                    if (d.patients.isEmpty)
-                      empty(
-                        diet
-                            ? 'Henüz onaylı danışanınız yok.'
-                            : 'Henüz onaylı hastanız yok.',
-                      ),
-                    for (final p in d.patients)
-                      if (tab == 0)
-                        patientCard(p)
-                      else
-                        tile(
-                          ListTile(
-                            leading: avatar(p),
-                            title: Text(p['username']),
-                            trailing: const Icon(Icons.chevron_right),
-                            onTap: () => open(p, tab),
-                          ),
-                        ),
-                  ],
-```
+Yalnız onaylı kişileri listele. Bir kişi seçildiğinde onun kimliğini ayrıntı sayfasına aktar. Geri dönünce doğru sekmeyi yenile.

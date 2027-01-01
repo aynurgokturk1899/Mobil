@@ -20,36 +20,6 @@ Hatalı girişte repository çağrısı yapılmaz. Hatalı bitişi temizleyip ka
 
 ![23_Tarih_Hatasi](../Visual/23_Tarih_Hatasi.png)
 
-### Flutter referansı · clinician_patient_page.dart
+## Uygulama ayrıntıları
 
-Aşağıdaki kesitteki değerler ve koşullar bağlayıcıdır. İlgili bileşene uygula.
-
-```dart
-  Future<void> save() async {
-    if (busy || !form.currentState!.validate()) return;
-    if (end != null && end!.compareTo(start) < 0) {
-      setState(() => error = 'Bitiş tarihi başlangıçtan önce olamaz.');
-      return;
-    }
-    setState(() => busy = true);
-    try {
-      await widget.repo.save(widget.patient['id'], {
-        ...values,
-        'day': day,
-        'period': time,
-        'start_date': start,
-        'end_date': end,
-      }, widget.row?['id']);
-      if (mounted) Navigator.pop(context, true);
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          busy = false;
-          error =
-              'Plan kaydedilemedi. Bağlantıyı ve hasta onayını kontrol edin.';
-        });
-      }
-    }
-  }
-
-```
+İlk hatalı denemede veritabanına yazma. Geçerli alanları ve seçilen günü koru. Hatalı değeri düzelttikten sonra yeniden gönderildiğinde yalnız bir plan oluşmalı.

@@ -18,42 +18,6 @@ Satır ve Yanıtla aynı E31 konuşmasını açar. Gelen kayıt yoksa “Henüz 
 
 ![17_Mesajlar](../Visual/17_Mesajlar.png)
 
-### Flutter referansı · clinician_panel.dart
+## Uygulama ayrıntıları
 
-Aşağıdaki kesitteki değerler ve koşullar bağlayıcıdır. İlgili bileşene uygula.
-
-```dart
-                  ],
-                  if (tab == 0 || tab == 4) ...[
-                    heading('Gelen Mesajlar', incoming.length, color: _amber),
-                    if (incoming.isEmpty) empty('Henüz mesaj yok.'),
-                    for (final m in incoming)
-                      if (byId[m['sender_id']] case final RecordData p)
-                        tile(
-                          ListTile(
-                            leading: avatar(p),
-                            title: Text(p['username']),
-                            subtitle: Text(
-                              '${m['content']}\n${dateLabel(m['sent_at'])}',
-                              maxLines: 3,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            trailing: IconButton(
-                              tooltip: 'Yanıtla',
-                              icon: MessageBadge(
-                                inbox,
-                                Icons.reply,
-                                peer: p['id'],
-                              ),
-                              onPressed: () => open(p, 4),
-                            ),
-                            onTap: () => open(p, 4),
-                          ),
-                        ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        );
-```
+Gelen Mesajlar bölümünde kişi adını, mesaj önizlemesini, yerel tarihi ve okunmamış sayısını ayır. “Yanıtla” yalnız ilgili kişinin konuşmasını açsın. Liste boşsa “Henüz mesaj yok.” göster.

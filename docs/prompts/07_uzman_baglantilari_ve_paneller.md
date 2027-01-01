@@ -14,27 +14,21 @@ Mevcut kodu incele ve yalnız eksik davranışı tamamla. Canlı veriyi değişt
 
 ### P02.1 – Uzman seçimi
 
-```text
 Uzman bağlantıları ve paneller için uzman seçimi adımını uygula.
 directory sonucunu mesleğe göre ayır. Her grupta seçimsiz devam etme olanağı ver. Oturum kurulduğunda seçimleri tekrar doğrula ve patient_connection kaydını beklemede oluştur. Tekrarda onayı sıfırlama.
 AC-P02.1 için şu davranışı test et. Aynı hasta ve uzman için iki istek tek satır bırakır.
-```
 
 ### P02.2 – Onay
 
-```text
 Uzman bağlantıları ve paneller için onay adımını uygula.
 Uzman panelinde bekleyenleri ve onaylıları ayır. Onay sırasında satırı kilitle. Sunucuda clinician_id ile oturumu eşleştir. Başarıda iki listeyi ve sayaçları yenile. Hata olursa bekleyen kaydı koru.
 AC-P02.2 için şu davranışı test et. Bir onay bekleyen sayısını bir azaltır ve hastayı tek kez ekler.
-```
 
 ### P02.3 – Hasta detayı
 
-```text
 Uzman bağlantıları ve paneller için hasta detayı adımını uygula.
 Detay açılırken bağlantıyı yeniden oku. Doktora ilaç, diyetisyene öğün düzenleme eylemi sun. Bağlantı kaldırıldığında açık detayın sonraki isteğinde hasta verisini temizle ve listeye dön.
 AC-P02.3 için şu davranışı test et. Bağlantısı kaldırılan hasta yenileme sonrası detayda görünmez.
-```
 
 ## Kabul kriterleri
 

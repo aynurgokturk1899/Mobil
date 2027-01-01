@@ -20,35 +20,6 @@ Onayda UTC archived_at gönder, geçmişi silme. Son aktif kayıt arşivlenince 
 
 ![22_Arsiv_Sonrasi](../Visual/22_Arsiv_Sonrasi.png)
 
-### Flutter referansı · clinician_patient_page.dart
+## Uygulama ayrıntıları
 
-Aşağıdaki kesitteki değerler ve koşullar bağlayıcıdır. İlgili bileşene uygula.
-
-```dart
-  Future<void> archive(RecordData row) async {
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Plan arşivlensin mi?'),
-        content: Text(row[medication ? 'medication_name' : 'meal_name']),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Vazgeç'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Arşivle'),
-          ),
-        ],
-      ),
-    );
-    if (yes == true && mounted) {
-      await submit(
-        () => widget.repository.save(id, {
-          'archived_at': DateTime.now().toUtc().toIso8601String(),
-        }, row['id']),
-      );
-    }
-  }
-```
+“Plan arşivlensin mi?” sorusunun altında seçilen kaydın adını göster. Vazgeç, geri ve dışarı dokunma işlemleri veriyi değiştirmesin. Yalnız Arşivle onayında arşiv tarihini kaydet.

@@ -18,26 +18,6 @@ Seçim 31.12.2026 ise start_date 2026-12-31 olmalı. İptal tarihi değiştirmez
 
 ![10_Baslangic](../Visual/10_Baslangic.png)
 
-### Flutter referansı · clinician_patient_page.dart
+## Uygulama ayrıntıları
 
-Aşağıdaki kesitteki değerler ve koşullar bağlayıcıdır. İlgili bileşene uygula.
-
-```dart
-  Future<void> pick(bool first) async {
-    final selected = await showDatePicker(
-      context: context,
-      initialDate: DateTime.parse(first ? start : end ?? start),
-      firstDate: DateTime(1900),
-      lastDate: DateTime(2200),
-    );
-    if (selected == null || !mounted) return;
-    final value = selected.toIso8601String().split('T').first;
-    setState(() {
-      if (first) {
-        start = value;
-      } else {
-        end = value;
-      }
-    });
-  }
-```
+Tarih seçiciyi mevcut başlangıç gününde aç. Yalnız tarihi kaydet.

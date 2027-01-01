@@ -13,32 +13,10 @@ Yönetici ve uzman başvuru durumlarını mevcut sırayla değerlendir. Bekleyen
 - Hasta B giriş yaptığında A'nın adı, planları, mesaj rozetleri ve sohbet arşivi görünmemeli.
 - Diğer rollerin erişimini [yetki tablosuna](Authorization.md) göre sınırla.
 
-### Flutter referansı · patient_dashboard.dart
-
-Aşağıdaki kesit hasta kimliğinin veri katmanına nasıl aktarıldığını gösterir.
-
-```dart
-class PatientDashboard extends StatefulWidget {
-  const PatientDashboard({
-    super.key,
-    required this.user,
-    required this.onLogout,
-    this.repository,
-  });
-  final UserModel user;
-  final VoidCallback onLogout;
-  final PatientRepository? repository;
-  @override
-  State<PatientDashboard> createState() => _PatientDashboardState();
-}
-
-class _PatientDashboardState extends State<PatientDashboard>
-    with WidgetsBindingObserver, VisibleRefresh<PatientDashboard> {
-  late final repo = widget.repository ?? PatientRepository(widget.user.id);
-}
-```
-
-
 ## Web misafiri
 
 [Çizelim oturum kurallarını](Oyun.md) uygula. Misafir erişimini yalnız oyunla sınırla.
+
+## Uygulama ayrıntıları
+
+Oturum sahibinin kimliğini doğrulanmış profilden al. Paneli ve veri erişimini aynı kullanıcıyla başlat. Hesap değiştiğinde önceki kullanıcının açık ekranlarını ve bekleyen verilerini yeni oturuma taşıma.

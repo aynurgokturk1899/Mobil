@@ -8,7 +8,7 @@ Dosya adları 01–16 sırasını izler. A ve P kodları eski günlük kayıtlar
 
 Önce A01–A05 ile ortamı, modelleri ve ortak kuralları incele. Ardından ilgili P dosyasını seç. Yönetici kararı gereken akışlarda P01 sonrasında P10 kullan. Her değişikliği A06 ile doğrula. A dosyaları ortak teknik adımlardır. P numaraları mevcut G gereksinimleriyle eşleşir.
 
-Her adımda dosyanın amaç ve bağlamını, seçilen metin bloğunu ve aynı numaralı kabul kriterini birlikte ver. Örneğin P03.2 için arşivleme davranışını AC-P03.2 ve T03B ile kontrol et. Sonucu aşağıdaki günlüğe ekle.
+Her adımda dosyanın amaç ve bağlamını, seçilen adımın talimatlarını ve aynı numaralı kabul kriterini birlikte ver. Örneğin P03.2 için arşivleme davranışını AC-P03.2 ve T03B ile kontrol et. Sonucu aşağıdaki günlüğe ekle.
 
 | Dosya | Kodda ilk bakılacak yer | Test yolu | Test dosyası |
 |---|---|---|---|

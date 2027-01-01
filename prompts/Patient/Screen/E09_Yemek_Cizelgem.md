@@ -27,15 +27,6 @@ Beyaz kart, 14 dp köşe ve 6 dp alt boşluk. Bugün kutucuk, diğer tarihlerde 
 
 ![04_Yemekler](../Visual/04_Yemekler.png)
 
-### Flutter referansı · patient_meals_screen.dart
+## Uygulama ayrıntıları
 
-Aşağıdaki kesitteki değerler ve koşullar bağlayıcıdır. İlgili bileşene uygula.
-
-```dart
-List<Object?> mealDetails(Map<String, dynamic> p) => [
-  p['portion'],
-  p['time_range'],
-  p['description'],
-  if (p['calories'] != null) "${p['calories']} kcal",
-];
-```
+Porsiyon, saat aralığı, yemek listesi ve kalori sırasını koru. Eksik değerlerde boş satır veya gereksiz ayraç üretme. Farklı günlerde aynı öğün adı kullanıldığında işaretler birbirini değiştirmemeli. Kalori sıfırsa değeri koru.

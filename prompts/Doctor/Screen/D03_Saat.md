@@ -18,29 +18,6 @@ Test ortamında 9:00 AM gösterilir. Material düğme metinleri ve 12/24 saat d�
 
 ![09_Saat](../Visual/09_Saat.png)
 
-### Flutter referansı · clinician_patient_page.dart
+## Uygulama ayrıntıları
 
-Aşağıdaki kesitteki değerler ve koşullar bağlayıcıdır. İlgili bileşene uygula.
-
-```dart
-          ),
-          ListTile(
-            title: const Text('Saat'),
-            trailing: Text(time),
-            onTap: () async {
-              final t = await showTimePicker(
-                context: context,
-                initialTime: TimeOfDay(
-                  hour: int.parse(time.substring(0, 2)),
-                  minute: int.parse(time.substring(3)),
-                ),
-              );
-              if (t != null && mounted) {
-                setState(
-                  () => time =
-                      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}',
-                );
-              }
-            },
-          ),
-```
+Saati iki basamaklı saat ve dakika şeklinde göster. Seçim iptalinde ilk değer korunmalı.

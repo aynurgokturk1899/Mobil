@@ -18,56 +18,6 @@ Kartın tamamına InkWell uygula. Sol tab 1, sağ tab 4 açar. Rozet sayısını
 
 ![01_Panel](../Visual/01_Panel.png)
 
-### Flutter referansı · clinician_panel.dart
+## Uygulama ayrıntıları
 
-Aşağıdaki kesitteki değerler ve koşullar bağlayıcıdır. İlgili bileşene uygula.
-
-```dart
-  Widget metric(
-    int index,
-    IconData icon,
-    String title,
-    String value,
-    Color start,
-    Color end,
-  ) => Expanded(
-    child: Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(colors: [start, end]),
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: () => select(index),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  icon,
-                  color: index == 1 ? const Color(0xff69e3a3) : Colors.white,
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  title,
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  value,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    ),
-```
+Sayaç kartlarında 18 dp köşe yarıçapı ve 14 dp iç boşluk kullan. Sayı ile açıklamayı 4 dp aralıkla yerleştir. Boş listede sıfır göster.

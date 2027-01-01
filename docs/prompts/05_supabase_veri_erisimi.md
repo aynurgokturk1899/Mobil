@@ -14,27 +14,21 @@ Mevcut kodu incele ve yalnız eksik davranışı tamamla. Canlı veriyi değişt
 
 ### A05.1 – Sorgu sözleşmesi
 
-```text
 Supabase veri erişimi için sorgu sözleşmesi adımını uygula.
 Her işlem için oturum, giriş parametreleri, tablo veya RPC, dönüş tipi ve hata durumunu çıkar. Var olan metotları kullan. Boş sonuç ile yetki hatasını ayrı işle.
 AC-A05.1 için şu davranışı test et. Boş liste başarılı yanıt olarak görüntülenir.
-```
 
 ### A05.2 – Yazma işlemi
 
-```text
 Supabase veri erişimi için yazma işlemi adımını uygula.
 Plan oluşturma, arşivleme ve günlük işaretleme için sahiplik ve bağlantıyı sunucuda doğrula. Tekrarlanan isteklerde tabloya özgü tekillik kuralını uygula. Şema değişirse yeni migration ekle.
 AC-A05.2 için şu davranışı test et. Aynı plan ve tarih için tek günlük satır kalır.
-```
 
 ### A05.3 – Yetki testi
 
-```text
 Supabase veri erişimi için yetki testi adımını uygula.
 İzole test veritabanında iki hasta, doktor, diyetisyen ve yönetici kullan. RLS ve RPC kontrollerini gerçek oturum rolleriyle dene. supabase/tests içindeki testleri kurulum rehberine göre çalıştır.
 AC-A05.3 için şu davranışı test et. Bağlantısız uzman hasta planını değiştiremez.
-```
 
 ## Kabul kriterleri
 

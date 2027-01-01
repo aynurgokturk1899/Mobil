@@ -20,55 +20,6 @@ Negatif, kesirli veya sınır üstü kaloriyi “Sıfır veya pozitif tam sayı 
 
 ![23_Kalori_Hatasi](../Visual/23_Kalori_Hatasi.png)
 
-### Flutter referansı · meal_plan_form.dart
+## Uygulama ayrıntıları
 
-Aşağıdaki kesitteki değerler ve koşullar bağlayıcıdır. İlgili bileşene uygula.
-
-```dart
-  String? error;
-
-  String? validate(String key, String? value) {
-    final text = value?.trim() ?? '';
-    if ((key == 'meal_name' || key == 'portion') && text.isEmpty) {
-      return 'Bu alan gerekli';
-    }
-    if (key == 'calories' && text.isNotEmpty) {
-      final number = int.tryParse(text, radix: 10);
-      if (number == null || number < 0 || number > 2147483647) {
-        return 'Sıfır veya pozitif tam sayı girin';
-      }
-    }
-    return null;
-  }
-
-  Future<void> save() async {
-    if (busy || !form.currentState!.validate()) return;
-    setState(() {
-      busy = true;
-      error = null;
-    });
-    try {
-      final values = inputs.map(
-        (key, input) => MapEntry(key, input.text.trim()),
-      );
-      await widget.repo.save(widget.patient['id'], {
-        'day': day,
-        for (final e in values.entries)
-          e.key: e.value.isEmpty
-              ? null
-              : e.key == 'calories'
-              ? int.parse(e.value)
-              : e.value,
-      }, widget.row?['id']);
-      if (mounted) Navigator.pop(context, true);
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          busy = false;
-          error = 'Öğün kaydedilemedi. Bağlantınızı ve danışan onayını kontrol edin.';
-        });
-      }
-    }
-  }
-
-```
+İlk hatalı denemede veritabanına yazma. Geçerli alanları ve seçilen günü koru. Hatalı değeri düzelttikten sonra yeniden gönderildiğinde yalnız bir plan oluşmalı.

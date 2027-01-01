@@ -12,23 +12,12 @@ Alt çizgili DropdownButtonFormField kullan. Üstte Gün etiketi, altta seçilen
 Her gün, Pazartesi, Salı, Çarşamba, Perşembe, Cuma, Cumartesi, Pazar sırasını 0–7 değerlerine eşleştir. Tek seçim yap. Günleri elle yazdırma.
 
 ## Kabul
-Pazar seçilirse day=7. Menü dışına dokunmak gün ve diğer alanları değiştirmez.
+Pazar seçilirse gün değeri 7. Menü dışına dokunmak gün ve diğer alanları değiştirmez.
 
 ## Görsel referans
 
 ![08_Gun](../Visual/08_Gun.png)
 
-### Flutter referansı · clinician_patient_page.dart
+## Uygulama ayrıntıları
 
-Aşağıdaki kesitteki değerler ve koşullar bağlayıcıdır. İlgili bileşene uygula.
-
-```dart
-          DropdownButtonFormField<int>(
-            initialValue: day,
-            decoration: const InputDecoration(labelText: 'Gün'),
-            items: [
-              for (int i = 0; i < planDays.length; i++)
-                DropdownMenuItem(value: i, child: Text(planDays[i])),
-            ],
-            onChanged: (v) => day = v ?? 0,
-```
+Pazartesi ile Pazar arasındaki yedi günün her birini ve Her gün seçeneğini sırayla dene. Önceki değeri yalnız yeni satır seçildiğinde değiştir. Kaydı yeniden açtığında aynı etiket görünmeli.

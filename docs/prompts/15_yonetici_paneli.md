@@ -14,27 +14,21 @@ Mevcut kodu incele ve yalnız eksik davranışı tamamla. Canlı veriyi değişt
 
 ### P10.1 – Başvuru listesi
 
-```text
 Yönetici paneli için başvuru listesi adımını uygula.
 ADMIN profilini E25 ekranına yönlendir. admin_applications sonucunu bekleyen ve geçmiş olarak ayır. Boş liste, hata ve elle yenileme durumlarını göster. Kayıt formunda yönetici seçeneği sunma.
 AC-P10.1 için şu davranışı test et. Yetkisiz kullanıcı doğrudan liste çağrısıyla veri alamaz.
-```
 
 ### P10.2 – Karar diyaloğu
 
-```text
 Yönetici paneli için karar diyaloğu adımını uygula.
 Ad, e-posta, istenen rol ve kurumu göster. Onayla, reddet ve vazgeç seçenekleri sun. review çağrısı sürerken yinelenen kararı engelle. Hata sonrası listeyi yenile.
 AC-P10.2 için şu davranışı test et. Vazgeçme sunucuya karar göndermez.
-```
 
 ### P10.3 – Sunucu işlemi
 
-```text
 Yönetici paneli için sunucu işlemi adımını uygula.
 20261215000200_admin.sql içindeki karar işlemini incele. Yönetici rolünü ve bekleyen durumu sunucuda doğrula. Onayda rol ve kurumu güncelle. Rette rolü koru. Karar, karar veren ve bildirim aynı işlemde kaydedilsin.
 AC-P10.3 için şu davranışı test et. İki yönetici aynı anda karar verirse yalnız biri başarılı olur.
-```
 
 ## Kabul kriterleri
 

@@ -14,27 +14,21 @@ Mevcut kodu incele ve yalnız eksik davranışı tamamla. Canlı veriyi değişt
 
 ### A06.1 – Birim testleri
 
-```text
 Test ve kalite için birim testleri adımını uygula.
 İlgili AC kimliğini test adında kullan. Sabit tarih ve sentetik kayıtlarla normal, boş ve sınır durumlarını ayrı test et. Beklenen satır sayısını ve değeri açıkça belirt.
 AC-A06.1 için şu davranışı test et. Testler çalıştıkları haftadan bağımsız sonuç verir.
-```
 
 ### A06.2 – Widget ve entegrasyon
 
-```text
 Test ve kalite için widget ve entegrasyon adımını uygula.
 360 × 780 ve geniş ekranda yükleme, boş liste, hata, yeniden deneme ve çift dokunmayı sınayıp taşmaları kontrol et. Android test ortamında iki ayrı hesapla yazma, yeniden giriş ve yetki reddini doğrula.
 AC-A06.2 için şu davranışı test et. Widget sonucu ile çevrimiçi cihaz sonucu ayrı kaydedilir.
-```
 
 ### A06.3 – Teslim kontrolü
 
-```text
 Test ve kalite için teslim kontrolü adımını uygula.
 flutter analyze ve flutter test çalıştır. Değişen SQL işlemleri için ilgili yerel testleri yürüt. Komut, ortam, sonuç, başarısız AC ve eksik kontrolleri günlüğe ekle.
 AC-A06.3 için şu davranışı test et. Çalıştırılmayan testler bekliyor olarak işaretlenir.
-```
 
 ## Kabul kriterleri
 

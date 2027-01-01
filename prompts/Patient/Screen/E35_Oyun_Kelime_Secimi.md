@@ -12,60 +12,6 @@
 
 ![Kelime seçimi](../Visual/08_Kelime.png)
 
-## game_room_screen.dart referansı
+## Uygulama ayrıntıları
 
-
-```dart
-    if (!g.playing) {
-      return centerList([
-        if (!g.solo) ...[
-          Text(
-            g.drawer ? 'Çizim sırası sende' : 'Çizen • ${g.players[g.artist]}',
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: _gold),
-          ),
-          const SizedBox(height: 12),
-        ],
-        if (g.results.isNotEmpty) ...[
-          Text(
-            g.results.first,
-            style: const TextStyle(color: _gold, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 20),
-        ],
-        Icon(
-          g.drawer ? Icons.draw_rounded : Icons.hourglass_top_rounded,
-          color: _gold,
-          size: 52,
-        ),
-        const SizedBox(height: 12),
-        Text(
-          g.drawer ? 'Ne çizmek istersin?' : 'Arkadaşın kelime seçiyor…',
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 23),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          g.solo
-              ? '60 saniyede çizimini tamamla.'
-              : g.drawer
-              ? 'Sen çiz, diğerleri bilsin. 60 saniyeniz var.'
-              : 'Çizimi izleyip kelimeyi tahmin et.',
-          style: const TextStyle(color: _soft),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 14),
-        for (final w in g.options)
-          action(
-            w,
-            Icons.edit_outlined,
-            () => g.begin(w),
-            primary: w == g.options.first,
-          ),
-        if (g.drawer)
-          TextButton(onPressed: g.choose, child: const Text('Başka kelimeler')),
-      ]);
-    }
-    return board(g);
-  }
-```
+Sıra metnini altın renkte, durum simgesini 52 dp, soruyu 23 sp kalın ve ortalanmış göster. Çizere “Ne çizmek istersin?”, bekleyenlere “Arkadaşın kelime seçiyor…” yaz. Başka kelimeler eylemi yalnız çizerde görünsün.

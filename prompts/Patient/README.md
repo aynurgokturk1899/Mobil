@@ -45,4 +45,4 @@ Bu klasörü görsellerle birlikte ver. Hasta paneli oturum gerektirir. Çizelim
 | [E37 · Oyun sonu](Screen/E37_Oyun_Sonuc.md) | takım sonucu | 1 |
 | [E14 · Tur geçmişi](Screen/E14_Tur_Gecmisi.md) | showResults | 1 |
 
-PNG dosyaları Flutter widget testinde örnek verilerle oluşturuldu. Test kopyasında Roboto ve sembol fontları yüklendi, serif için Times Bold kullanıldı. Davet durumunda ağ yerine örnek oda, mesajlarda sahte veri kaynağı kullanıldı. Android ekran görüntüsüne göre sistem alanları ve yazı tipleri değişebilir. Kod kesitleri ölçüleri ve koşulları tanımlar. Tek başına derlenecek dosyalar değildir.
+PNG dosyaları Flutter widget testinde örnek verilerle oluşturuldu. Test kopyasında Roboto ve sembol fontları yüklendi, serif için Times Bold kullanıldı. Davet durumunda ağ yerine örnek oda, mesajlarda sahte veri kaynağı kullanıldı. Android ekran görüntüsüne göre sistem alanları ve yazı tipleri değişebilir. Ölçüleri ve davranışları her ekranın kendi talimatından al.

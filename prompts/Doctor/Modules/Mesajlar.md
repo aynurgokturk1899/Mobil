@@ -1,150 +1,24 @@
 # Gelen kutusu ve konuşma
 
-Tek Inbox örneğini tüm panel sekmeleri ve PatientMessagesScreen ile paylaş. İlk yüklemede d.incoming, gelen kutusu hazır olduğunda inbox.threads kullan. Son 200 gelen mesajı gönderen bazında birleştir. Görünen adları onaylı hasta kimliklerinden çöz. Son görülen kimlikten büyük mesajları okunmamış say. Toplam rozet, gönderen rozeti ve konuşma sayısını karıştırma.
+## Amaç
 
-Konuşma geçmişini iki yönlü sorgula. En yeni mesaj altta. Ekran öndeyken yalnız seçilen kişinin görülen mesajlarını okundu işaretle. Yazma tekrarında aynı client_id ile yinelenen mesajı önle. Eski ExpertMessagesScreen örnek konuşmalarını kullanma.
+Hasta ile yapılan konuşmaya mesaj listesinden ve bildirim panelinden ulaşılmasını sağla. İki girişte de aynı konuşmayı ve okunmamış sayısını göster.
 
+## Gelen kutusu
 
-### Flutter referansı · message_repository.dart
+- Yalnız oturum sahibine gönderilmiş son 200 mesajı, kayıt numarası en büyük olandan başlayarak getir. Her gönderen için en yeni mesajı tek satırda göster.
+- Kişi adını onaylı hasta bağlantısından çöz. Başlangıçta panelle gelen mesajları kullan. Gelen kutusu hazır olunca bütün sekmeleri aynı güncel listeye bağla.
+- Her kişi için son görülen mesaj numarasını ayrı tut. Bundan daha büyük numaralı gelen mesajları say. Satırdaki rozet yalnız o kişiyi, zil tüm okunmamış mesajları temsil eder. Sıfırda rozeti gizle, 99 üzerindeki değerlerde “99+” göster.
+- Bildirimler açıldığında veriyi yenile ve yalnız okunmamış konuşmaları listele. Yüklenirken doğrusal ilerleme göstergesi, hata halinde “Mesajlar güncellenemedi. Tekrar dene”, boşken “Okunmamış mesajın yok.” göster.
 
-Aşağıdaki kesitteki değerler ve koşullar bağlayıcıdır. İlgili bileşene uygula.
+## Konuşma ve gönderim
 
-```dart
-import 'dart:math';
+1. Seçilen kişiyle her iki yöndeki mesajları getir. Gönderim zamanı eşitse büyük kayıt numarasını daha yeni kabul et. En yeni mesaj ekranın altında görünsün.
+2. Yalnız ekranda açık olan konuşmadaki görülen gelen mesajları okundu say. Uygulama arka plandayken veya yalnız bildirim paneli açıldığında sayaçları sıfırlama.
+3. Göndereni oturumdan, alıcıyı seçilen kişiden al. Yeni mesaj için güvenli rastgele 16 baytı 32 onaltılık karakterle ifade eden bir kimlik üret. Mesaj metniyle birlikte bu kimliği messages tablosunun client_id alanına kaydet.
+4. Gönderim başarısızsa taslağı koru. Aynı gönderimi yeniden denerken kimliği değiştirme. Tekillik ihlalinde aynı mesajı ikinci kez oluşturma. Diğer hatalarda yeniden deneme sun.
+5. Yeni mesajda listeyi yenile. Hesap değiştiğinde eski kullanıcının konuşmalarını ve rozetlerini kaldır.
 
-import 'package:supabase_flutter/supabase_flutter.dart';
+## Kabul örneği
 
-typedef RecordData = Map<String, dynamic>;
-
-class MessageRepository {
-  final int sender;
-  MessageRepository(this.sender);
-  SupabaseClient get db => Supabase.instance.client;
-  Future<List<RecordData>> conversation(int recipient) async {
-    return db
-        .from('messages')
-        .select('id,content,sent_at,sender_id')
-        .or(
-          'and(sender_id.eq.$sender,recipient_id.eq.$recipient),and(sender_id.eq.$recipient,recipient_id.eq.$sender)',
-        )
-        .order('sent_at', ascending: false)
-        .order('id', ascending: false);
-  }
-
-  Future<List<RecordData>> received() async => db
-      .from('messages')
-      .select(
-        'id,sender_id,content,sent_at,person:users!messages_sender_id_fkey(username)',
-      )
-      .eq('recipient_id', sender)
-      .order('id', ascending: false)
-      .limit(200);
-
-  String messageId() {
-    final random = Random.secure();
-    return List.generate(
-      16,
-      (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
-    ).join();
-  }
-
-  Future<void> send(int recipient, String content, String key) async {
-    try {
-      await db.from('messages').insert({
-        'sender_id': sender,
-        'recipient_id': recipient,
-        'content': content,
-        'client_id': key,
-      });
-    } on PostgrestException catch (e) {
-      if (e.code != '23505') {
-        rethrow;
-      }
-    }
-  }
-}
-```
-
-### Flutter referansı · message_inbox.dart
-
-Aşağıdaki kesitteki değerler ve koşullar bağlayıcıdır. İlgili bileşene uygula.
-
-```dart
-class MessageBadge extends StatelessWidget {
-  const MessageBadge(this.inbox, this.icon, {super.key, this.peer});
-  final Inbox inbox;
-  final IconData icon;
-  final int? peer;
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: inbox,
-    builder: (_, child) {
-      final n = inbox.count(peer);
-      return Badge(
-        isLabelVisible: n > 0,
-        label: Text(n > 99 ? '99+' : '$n'),
-        child: Icon(icon),
-      );
-    },
-  );
-}
-
-Future<void> showInbox(
-  BuildContext context,
-  Inbox inbox,
-  void Function(RecordData) open,
-) async {
-  unawaited(inbox.fetch());
-  final person = await showModalBottomSheet<RecordData>(
-    context: context,
-    showDragHandle: true,
-    builder: (sheet) => SafeArea(
-      child: ListenableBuilder(
-        listenable: inbox,
-        builder: (_, child) {
-          final items = inbox.threads.where(
-            (r) => inbox.count(r['sender_id']) > 0,
-          );
-          return ListView(
-            shrinkWrap: true,
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-            children: [
-              Text(
-                'Bildirimler',
-                style: Theme.of(sheet).textTheme.headlineSmall,
-              ),
-              const SizedBox(height: 14),
-              if (inbox.failed)
-                TextButton(
-                  onPressed: inbox.fetch,
-                  child: const Text('Mesajlar güncellenemedi. Tekrar dene'),
-                )
-              else if (!inbox.loaded)
-                const LinearProgressIndicator()
-              else if (items.isEmpty)
-                const Text('Okunmamış mesajın yok.'),
-              for (final row in items)
-                ListTile(
-                  leading: const CircleAvatar(
-                    child: Icon(Icons.mark_email_unread_outlined),
-                  ),
-                  title: Text(inbox.name(row)),
-                  subtitle: Text(
-                    "${inbox.count(row['sender_id'])} okunmamış mesaj",
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.pop(sheet, <String, dynamic>{
-                    'id': row['sender_id'],
-                    'username': inbox.name(row),
-                  }),
-                ),
-            ],
-          );
-        },
-      ),
-    ),
-  );
-  if (person != null && context.mounted) open(person);
-}
-
-```
+İlk kişiden iki, ikinci kişiden bir okunmamış mesaj geldiğinde zil 3 göstermeli. İlk konuşmayı açıp mesajları gördüğünde zil 1 olmalı. İkinci kişi bildirimlerde kalmalı. Aynı mesajı bağlantı hatasından sonra tekrar göndermek tek satır oluşturmalı.

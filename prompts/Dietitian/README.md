@@ -4,7 +4,7 @@ Bu klasörü görselleriyle birlikte paylaş. Paket onaylı diyetisyen oturumund
 
 ## Yapay zekâya verilecek komut
 
-> Önce Rules, Security ve Layers belgelerini oku. Modules altındaki ortak işlemleri tek kez uygula. Screen dosyalarını aşağıdaki sırada ve her birinin bağlantılı PNG görselleriyle birlikte incele. Mevcut Flutter projesinde yalnız diyetisyen rolünü tamamla. Paylaşılan bileşenlerde doktor ve hasta davranışlarını koru. Kart, sekme ve açılır menülere gereksiz yeni rota ekleme. Kod kesitlerinde diet=true dalını esas al. Görselleri uygulamaya arka plan olarak gömme. Sabit verileri yalnız testte kullan. Quality adımlarını çalıştır ve görsel farkları, başarısız kontrolleri ve çalıştırılamayan testleri raporla.
+> Önce Rules, Security ve Layers belgelerini oku. Modules altındaki ortak işlemleri tek kez uygula. Screen dosyalarını aşağıdaki sırada ve her birinin bağlantılı PNG görselleriyle birlikte incele. Mevcut Flutter projesinde yalnız diyetisyen rolünü tamamla. Paylaşılan bileşenlerde doktor ve hasta davranışlarını koru. Kart, sekme ve açılır menülere gereksiz yeni rota ekleme. Diyetisyenin öğün düzenleme yetkisini koru. Görselleri uygulamaya arka plan olarak gömme. Sabit verileri yalnız testte kullan. Quality adımlarını çalıştır ve görsel farkları, başarısız kontrolleri ve çalıştırılamayan testleri raporla.
 
 ## Ortak görevler
 
