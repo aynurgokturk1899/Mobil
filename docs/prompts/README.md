@@ -25,7 +25,7 @@ Her adımda dosyanın amaç ve bağlamını, seçilen metin bloğunu ve aynı nu
 | [P06 · Sağlık ölçümleri](11_saglik_olcumleri.md) | lib/screens/patient/measurements_screen.dart (öneri) | test/measurement_repository_test.dart | Öneri |
 | [P07 · Su takibi](12_su_takibi.md) | lib/screens/patient/water_screen.dart (öneri) | test/water_repository_test.dart | Öneri |
 | [P08 · Bildirimler](13_bildirimler.md) | lib/screens/notifications_screen.dart (öneri) | test/notification_repository_test.dart | Öneri |
-| [P09 · Çizim oyunu](14_cizim_oyunu.md) | lib/screens/patient/game_room_screen.dart | test/game_repository_test.dart | Öneri |
+| [P09 · Çizim oyunu](14_cizim_oyunu.md) | lib/screens/patient/game_room_screen.dart | test/sketch_test.dart | Uygulandı |
 | [P10 · Yönetici paneli](15_yonetici_paneli.md) | lib/screens/admin/admin_panel.dart | test/admin_test.dart | Mevcut |
 | [A06 · Test ve kalite](16_test_ve_kalite.md) | lib/main.dart | test/widget_test.dart | Mevcut |
 
@@ -41,7 +41,7 @@ Test dosyasının varlığı tüm kriterlerin sınandığını göstermez. SQL k
 - [P06 • Sağlık ölçümleri](11_saglik_olcumleri.md) — Tablo mevcut. Mobil akış bekliyor.
 - [P07 • Su takibi](12_su_takibi.md) — Tablo mevcut. Mobil akış bekliyor.
 - [P08 • Bildirimler](13_bildirimler.md) — Tablo mevcut. Mobil akış bekliyor.
-- [P09 • Çizim oyunu](14_cizim_oyunu.md) — Oyun odası prototipi mevcut. Çok oyunculu akışı doğrula.
+- [P09 • Çizim oyunu](14_cizim_oyunu.md) — 2–5 kişilik oda, web daveti ve takım puanı. Gerçek cihazlarla ayrıca doğrula.
 
 - [P10 • Yönetici paneli](15_yonetici_paneli.md) — Başvuru yönetimi mevcut. Canlı ortamda ilk yönetici ve onay akışını doğrula.
 

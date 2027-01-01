@@ -14,8 +14,9 @@
 | E10 | Ölçümler | Hasta | G06 |
 | E11 | Su takibi | Hasta | G07 |
 | E12 | Hasta mesajları | Hasta | G05 |
-| E13 | Oyun odası | Hasta | G09 |
-| E14 | Oyun geçmişi | Hasta | G09 |
+| E13 | Oyun odası | Hasta ve web misafiri | G09 |
+| E14 | Tur geçmişi | Hasta ve web misafiri | G09 |
+| E34–E37 | Davet, seçim, tuval, sonuç | Hasta ve web misafiri | G09 |
 | E15 | Doktor paneli | Doktor | G02 |
 | E16 | Hastalarım | İki uzman rolü | G02 |
 | E17 | İlaç planı düzenleme | Doktor | G03 |

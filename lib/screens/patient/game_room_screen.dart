@@ -1,3 +1,7 @@
+import 'package:qr_flutter/qr_flutter.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
+
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
@@ -21,8 +25,25 @@ const _ink = [
   Colors.white,
 ];
 
+const gameOrigin = String.fromEnvironment(
+  'GAME_URL',
+  defaultValue: 'https://cizelim-oda-33112.cheekyhedge2048.chatgpt.site/',
+);
+String? validRoomCode(String? raw) {
+  final text = raw?.trim().toUpperCase() ?? '';
+  return RegExp(r'^[A-HJ-NP-Z2-9]{10}$').hasMatch(text) ? text : null;
+}
+
+Uri gameInvite(String code) {
+  if (validRoomCode(code) == null) throw ArgumentError('Geçersiz oda kodu');
+  return Uri.parse(gameOrigin)
+      .replace(queryParameters: {'oda': validRoomCode(code)!});
+}
+
 class GameRoomScreen extends StatelessWidget {
-  const GameRoomScreen({super.key});
+  const GameRoomScreen({super.key, this.client, this.invitation});
+  final SupabaseClient? client;
+  final Uri? invitation;
   @override
   Widget build(BuildContext context) => Theme(
     data: ThemeData.dark().copyWith(
@@ -37,18 +58,75 @@ class GameRoomScreen extends StatelessWidget {
         surface: _card,
       ),
     ),
-    child: const _Room(),
+    child: _Room(client, invitation),
   );
 }
 
 class _Room extends StatefulWidget {
-  const _Room();
+  const _Room(this.client, this.invitation);
+  final SupabaseClient? client;
+  final Uri? invitation;
   @override
   State<_Room> createState() => _RoomState();
 }
 
 class _RoomState extends State<_Room> {
   final code = TextEditingController(), guess = TextEditingController();
+  final nickname = TextEditingController();
+  bool invited = false;
+  bool showQr = false;
+  @override
+  void initState() {
+    super.initState();
+    final raw = widget.invitation?.queryParameters['oda'];
+    if (raw == null) return;
+    final parsed = validRoomCode(raw);
+    if (parsed == null) {
+      error = 'Davet kodu geçersiz. Yeni bir bağlantı iste.';
+      return;
+    }
+    code.text = parsed;
+    invited = true;
+  }
+
+  Future<void> copy(String text, String notice) async {
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+      if (mounted)
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(notice)));
+    } catch (_) {
+      if (mounted)
+        await showDialog<void>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('Seçip kopyala'),
+            content: SelectableText(text),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Kapat'),
+              ),
+            ],
+          ),
+        );
+    }
+  }
+
+  Future<void> share(SketchGame g) async {
+    final link = gameInvite(g.code).toString();
+    try {
+      final result = await SharePlus.instance.share(
+        ShareParams(
+          text: 'Çizelim! Odama katıl 🎨\n$link',
+          downloadFallbackEnabled: false,
+        ),
+      );
+      if (result.status != ShareResultStatus.unavailable) return;
+    } catch (_) {}
+    if (mounted) await copy(link, 'Davet bağlantısı kopyalandı');
+  }
+
   SketchGame? game;
   String? error;
   int color = 0, width = 10;
@@ -56,7 +134,14 @@ class _RoomState extends State<_Room> {
   final history = <String>[];
   void start(String value, bool host) {
     FocusScope.of(context).unfocus();
-    final g = SketchGame(value, host);
+    final g = SketchGame(
+      value,
+      host,
+      client: widget.client,
+      nickname: nickname.text.trim(),
+    );
+    invited = false;
+    showQr = false;
     g.addListener(update);
     setState(() {
       game = g;
@@ -91,6 +176,7 @@ class _RoomState extends State<_Room> {
   @override
   void dispose() {
     game?.dispose();
+    nickname.dispose();
     code.dispose();
     guess.dispose();
     super.dispose();
@@ -187,7 +273,7 @@ class _RoomState extends State<_Room> {
   );
   void join() {
     final text = code.text.trim().toUpperCase();
-    if (!RegExp(r'^[A-HJ-NP-Z2-9]{10}$').hasMatch(text)) {
+    if (validRoomCode(text) == null) {
       setState(() => error = '10 karakterli oda kodunu gir.');
       return;
     }
@@ -220,46 +306,79 @@ class _RoomState extends State<_Room> {
       style: TextStyle(color: _soft, fontSize: 16),
     ),
     const SizedBox(height: 24),
-    panel([
-      action(
-        'Oda oluştur',
-        Icons.group_add_rounded,
-        () => start(roomCode(), true),
-        primary: true,
+    TextField(
+      controller: nickname,
+      maxLength: 16,
+      textInputAction: TextInputAction.done,
+      decoration: const InputDecoration(
+        hintText: 'Takma ad (isteğe bağlı)',
+        prefixIcon: Icon(Icons.person_outline),
+        counterText: '',
+        border: OutlineInputBorder(),
       ),
-      const Padding(
-        padding: EdgeInsets.symmetric(vertical: 10),
-        child: Text(
-          'Bir arkadaşını davet et veya koduyla katıl.',
-          style: TextStyle(color: _soft),
-          textAlign: TextAlign.center,
+    ),
+    const SizedBox(height: 12),
+    if (invited)
+      panel([
+        const Text(
+          'Çizim odasına davet edildin',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
-      ),
-      TextField(
-        controller: code,
-        textCapitalization: TextCapitalization.characters,
-        autocorrect: false,
-        maxLength: 10,
-        textInputAction: TextInputAction.go,
-        onSubmitted: (_) => join(),
-        onChanged: (_) {
-          if (error != null) setState(() => error = null);
-        },
-        decoration: InputDecoration(
-          hintText: 'Oda kodu',
-          counterText: '',
-          filled: true,
-          fillColor: _navy,
-          errorText: error,
-          prefixIcon: const Icon(Icons.tag_rounded),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide.none,
+        const SizedBox(height: 12),
+        Text(
+          code.text,
+          style: const TextStyle(color: _gold, letterSpacing: 2, fontSize: 20),
+        ),
+        action('Odaya katıl', Icons.login_rounded, join, primary: true),
+        TextButton(
+          onPressed: () => setState(() {
+            invited = false;
+            code.clear();
+          }),
+          child: const Text('Başka oda seç'),
+        ),
+      ])
+    else
+      panel([
+        action(
+          'Oda oluştur',
+          Icons.group_add_rounded,
+          () => start(roomCode(), true),
+          primary: true,
+        ),
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 10),
+          child: Text(
+            '2–5 kişi • Herkes iki kez çizer.',
+            style: TextStyle(color: _soft),
+            textAlign: TextAlign.center,
           ),
         ),
-      ),
-      action('Kodla katıl', Icons.login_rounded, join),
-    ]),
+        TextField(
+          controller: code,
+          textCapitalization: TextCapitalization.characters,
+          autocorrect: false,
+          maxLength: 10,
+          textInputAction: TextInputAction.go,
+          onSubmitted: (_) => join(),
+          onChanged: (_) {
+            if (error != null) setState(() => error = null);
+          },
+          decoration: InputDecoration(
+            hintText: 'Oda kodu',
+            counterText: '',
+            filled: true,
+            fillColor: _navy,
+            errorText: error,
+            prefixIcon: const Icon(Icons.tag_rounded),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide.none,
+            ),
+          ),
+        ),
+        action('Kodla katıl', Icons.login_rounded, join),
+      ]),
     const SizedBox(height: 10),
     action('Tek başıma çiz', Icons.brush_rounded, () => start('', true)),
     const Padding(
@@ -287,18 +406,60 @@ class _RoomState extends State<_Room> {
         const Text('Odaya bağlanılıyor…'),
       ]);
     }
-    if (!g.solo && g.peer == null) {
+    if (g.ended) {
       return centerList([
-        const Icon(Icons.people_alt_rounded, size: 60, color: _gold),
-        const SizedBox(height: 18),
+        const Icon(Icons.emoji_events_rounded, color: _gold, size: 60),
         const Text(
-          'Bir oyuncu bekleniyor',
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          'Oyun bitti',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
         ),
-        const SizedBox(height: 18),
+        Text(
+          '${g.total} tur • ${g.score} takım puanı',
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 16),
+        for (final result in g.results.reversed)
+          Padding(padding: const EdgeInsets.all(6), child: Text(result)),
+        action('Ana menü', Icons.home_rounded, leave, primary: true),
+      ]);
+    }
+    if (!g.solo && !g.started) {
+      return centerList([
+        Text(
+          'Oyuncular • ${g.players.length}/5',
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 8),
+        for (final entry in g.players.entries)
+          Text(
+            '${entry.value}${entry.key == g.id ? " (sen)" : ""}${entry.key == g.owner ? " ★" : ""}',
+            textAlign: TextAlign.center,
+          ),
+        const SizedBox(height: 12),
+        Text(
+          g.players.length < 2
+              ? 'Başlamak için en az 2 kişi gerekli.'
+              : '${g.total} tur • Herkes 2 kez çizer • Tur başına 60 sn',
+          textAlign: TextAlign.center,
+        ),
+        if (g.host && g.players.length >= 2)
+          action(
+            'Oda hazır • Başlat',
+            Icons.play_arrow_rounded,
+            g.launch,
+            primary: true,
+          ),
+        if (!g.host)
+          const Text(
+            'Oda sahibinin başlatması bekleniyor…',
+            textAlign: TextAlign.center,
+          ),
+        const SizedBox(height: 16),
         panel([
           const Text(
-            'ODA KODU  •  1/2',
+            'ODA KODU',
             textAlign: TextAlign.center,
             style: TextStyle(color: _soft, letterSpacing: 2),
           ),
@@ -316,18 +477,47 @@ class _RoomState extends State<_Room> {
               ),
             ),
           ),
-          action('Kodu kopyala', Icons.copy_rounded, () async {
-            await Clipboard.setData(ClipboardData(text: g.code));
-            if (mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Oda kodu kopyalandı')),
-              );
-            }
-          }, primary: true),
+          action(
+            'Davet bağlantısını paylaş',
+            Icons.share_outlined,
+            () => share(g),
+            primary: true,
+          ),
+          action(
+            'Bağlantıyı kopyala',
+            Icons.link,
+            () => copy(
+              gameInvite(g.code).toString(),
+              'Davet bağlantısı kopyalandı',
+            ),
+          ),
+          Wrap(
+            alignment: WrapAlignment.center,
+            children: [
+              TextButton(
+                onPressed: () => copy(g.code, 'Oda kodu kopyalandı'),
+                child: const Text('Kodu kopyala'),
+              ),
+              TextButton.icon(
+                onPressed: () => setState(() => showQr = !showQr),
+                icon: const Icon(Icons.qr_code),
+                label: Text(showQr ? 'QR gizle' : 'QR göster'),
+              ),
+            ],
+          ),
+          if (showQr)
+            Center(
+              child: QrImageView(
+                data: gameInvite(g.code).toString(),
+                size: 200,
+                backgroundColor: Colors.white,
+                semanticsLabel: 'Odaya katılma bağlantısı',
+              ),
+            ),
         ]),
         const SizedBox(height: 18),
         const Text(
-          'Kodu arkadaşına gönder. Oyun ekranında kodu girip “Kodla katıl”a dokunduğunda oyun başlar.',
+          'Bağlantıyı bir arkadaşına gönder. Telefonundan Odaya katıl seçeneğine dokunsun. Sen bu ekranı açık tut.',
           style: TextStyle(height: 1.5, color: _soft),
           textAlign: TextAlign.center,
         ),
@@ -343,26 +533,12 @@ class _RoomState extends State<_Room> {
     if (!g.playing) {
       return centerList([
         if (!g.solo) ...[
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              Chip(
-                avatar: Icon(
-                  g.drawer ? Icons.brush : Icons.chat_outlined,
-                  size: 17,
-                ),
-                label: const Text('Sen'),
-              ),
-              Chip(
-                avatar: Icon(
-                  g.drawer ? Icons.chat_outlined : Icons.brush,
-                  size: 17,
-                ),
-                label: const Text('Arkadaşın'),
-              ),
-            ],
+          Text(
+            g.drawer ? 'Çizim sırası sende' : 'Çizen • ${g.players[g.artist]}',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: _gold),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
         ],
         if (g.results.isNotEmpty) ...[
           Text(
@@ -387,7 +563,7 @@ class _RoomState extends State<_Room> {
           g.solo
               ? '60 saniyede çizimini tamamla.'
               : g.drawer
-              ? 'Sen çiz, arkadaşın bilsin. 60 saniyeniz var.'
+              ? 'Sen çiz, diğerleri bilsin. 60 saniyeniz var.'
               : 'Çizimi izleyip kelimeyi tahmin et.',
           style: const TextStyle(color: _soft),
           textAlign: TextAlign.center,
@@ -459,10 +635,10 @@ class _RoomState extends State<_Room> {
                 ),
                 const SizedBox(height: 10),
                 if (!g.drawer)
-                  const Padding(
-                    padding: EdgeInsets.only(bottom: 8),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
                     child: Text(
-                      'Arkadaşın çiziyor',
+                      '${g.players[g.artist]} çiziyor',
                       style: TextStyle(color: _soft),
                     ),
                   ),
@@ -607,9 +783,11 @@ class _RoomState extends State<_Room> {
                 ? 'Oyun odası'
                 : g.solo
                 ? 'Alıştırma'
-                : g.peer == null
+                : !g.started
                 ? 'Davet'
-                : 'Tur ${g.round + 1}  ·  ${g.score} puan',
+                : g.ended
+                ? 'Sonuçlar'
+                : 'Tur ${g.round + 1}/${g.total} · ${g.score} puan',
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           actions: [

@@ -16,14 +16,14 @@ C oluşturma, R okuma, U güncelleme, D silme. Belirtilmeyen işlemler kapalıd�
 | Ölçüm ve su | Kendi CRUD | Kapalı | Kapalı |
 | Mesaj | Taraf C,R | Taraf C,R | Taraf C,R |
 | Bildirim | Kendi bildirimini R, okundu U | Aynı | Aynı |
-| Oyun | Lobi R, üyelikle oyun ve kendi oda geçmişi R | Kapalı | Kapalı |
+| Oyun | 2–5 kişilik oda, yerel geçmiş | Kapalı | Kapalı |
 
 ## Sunucu kontrolleri
 
 - Her tabloda RLS aç. Mevcut satırı ve yazılacak değerleri denetle. Rol, auth_id, onay ve sahiplik için kolon izinleri veya sınırlı sunucu işlemleri kullan.
 - Uzman seçiminde yalnız uzman kimliği, görünen ad, rol ve kurum döndür. Bekleyen uzman yalnız istek sahibinin görünen adını ve istek bilgisini alır.
 - Hasta approved değerini belirleyemez. Plan ve mesaj işlemlerinde uzman bağlantısını her işlemde doğrula. Bağlantı kaldırılınca uzman erişimi kesilir. Hastanın kendi plan geçmişi korunur.
-- Oyun kelimeleri ve gizli oda alanlarını doğrudan açma. Puan ve bildirim yazımını sunucuya ayır. İstemciye yönetici anahtarı koyma. Parola, token ve sağlık içeriğini loglama.
+- Web misafirine yalnız bağımsız Çizelim girişini aç. Tur puanını istemcide hesapla. Bildirim yazımını sunucuda tut.
 
 
 ## 15 Aralık 2026 • Ek giriş seçenekleri

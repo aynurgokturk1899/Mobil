@@ -6,7 +6,7 @@ Hasta günlük ilaç ve öğünlerini tek yerde görür. Doktor ilaç, diyetisye
 
 Flutter istemcisinde Supabase bağlantısı, hesap ve profil işlemleri, hasta, doktor, diyetisyen ve yönetici akışları bulunuyor. Doktor ile diyetisyen ortak panel bileşenlerini kullanıyor. Yönetici uzman başvurularını, uzman ise hasta bağlantılarını değerlendiriyor. Hasta günlük planını işaretleyebiliyor. Mesajlar elle yenileniyor.
 
-Ölçüm, su ve bildirim tabloları şemada yer alıyor. Bu üç modülün mobil akışları açık. Oyun odası prototip aşamasında. [Teslim kontrolleri](README.md) ve [modül durumları](prompts/README.md) güncel değerlendirmeyi içerir.
+Ölçüm, su ve bildirim tabloları şemada yer alıyor. Bu üç modülün mobil akışları açık. Çizelim, 2–5 kişilik odaları ve web davetini destekler. [Teslim kontrolleri](README.md) ve [modül durumları](prompts/README.md) güncel değerlendirmeyi içerir.
 
 ## 14 Aralık 2026 • Başlangıç envanteri
 
@@ -18,7 +18,7 @@ Flutter istemcisinde Supabase bağlantısı, hesap ve profil işlemleri, hasta, 
 
 1. Android ve Supabase önerisini, kimlik eşlemesini ve uzman rolünü kimin vereceğini netleştir. Geliştirme ortamında sentetik veri kullan.
 2. Önce hesap, uzman seçimi, onay, ilaç ve öğün akışlarını iki ayrı oturumla doğrula.
-3. Mesaj, takip ve bildirimleri bağla. Ardından çok oyunculu oyunu tamamla.
+3. Mesaj, takip ve bildirimleri bağla. Çok oyunculu oyunu farklı cihazlarda doğrula.
 4. Kapsamı gerçek ekran, tablo ve test kanıtlarıyla tekrar say.
 
 Ek yedi tablo, ayrı uzman panelleri ve takip modülleri mobil sürüm önerileridir. Jakarta verilerinin canlı aktarımı bu aşamanın dışında. Yeni hesapların T.C. eşleştirmesi için [kimlik tasarımına](06-authentication-authorization.md) bakın.

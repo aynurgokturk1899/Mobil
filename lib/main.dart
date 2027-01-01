@@ -1,3 +1,4 @@
+import 'backend_config.dart';
 import 'screens/admin/admin_panel.dart';
 import 'screens/auth/profile_setup.dart';
 
@@ -16,14 +17,8 @@ import 'screens/expert/expert_dashboard.dart.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  const url = String.fromEnvironment(
-    'SUPABASE_URL',
-    defaultValue: 'https://exyfmypybfdvruveewzq.supabase.co',
-  );
-  const key = String.fromEnvironment(
-    'SUPABASE_PUBLISHABLE_KEY',
-    defaultValue: 'sb_publishable_TWI-81cO9BT95TjG8p9Clw_z7RsWdaF',
-  );
+  const url = backendUrl;
+  const key = publishableKey;
   if (!url.startsWith('https://') || !key.startsWith('sb_publishable_')) {
     throw StateError('Supabase bağlantı bilgilerini kontrol et.');
   }

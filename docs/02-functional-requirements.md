@@ -52,9 +52,9 @@ E6 · [P08 geliştirme talimatı](prompts/13_bildirimler.md) · T08A ve T08B
 
 ## G09 • Çizim oyunu
 
-Hasta odaya katılır. Sunucu çizeri seçer ve kelimeyi yalnız ona gösterir. Diğer oyuncular tahmin gönderir. Süre bitince turu kapat, puanları kaydet ve son turda sıralamayı göster.
+Hasta veya web misafiri kodla katılır. Oda sahibi 2–5 kişide başlatır. Herkes iki kez çizer. 60 saniyede ilk doğru tahmin takıma 10 puan getirir. Finalde toplam puan ve tur sonuçları görünür.
 
-E13, E14 · [P09 geliştirme talimatı](prompts/14_cizim_oyunu.md) · T09A ve T09B
+E13, E14, E34–E37 · [P09 geliştirme talimatı](prompts/14_cizim_oyunu.md) · T09A ve T09B
 
 
 ## G10 • Uzman onayı

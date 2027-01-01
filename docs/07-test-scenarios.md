@@ -20,8 +20,8 @@
 | T07B | Negatif miktar reddedilir. Başka hastanın su kaydı değiştirilemez. |
 | T08A | Okunmamış bildirim sayısı azalır ve yeniden girişte korunur. |
 | T08B | Tekrarlanan olay ikinci bildirim oluşturmaz. Başkasının bildirimi güncellenemez. |
-| T09A | İki oyuncu aynı çizimi ve tur sonu sıralamasını görür. Yeniden bağlanan oyuncu çoğalmaz. |
-| T09B | Tahminci aktif kelimeyi sorgulayamaz. İstemciden puan yazma reddedilir. |
+| T09A | Kurucu 2–5 kişide başlatır. 4/6/8/10 turdan sonra takım toplamı gösterilir. |
+| T09B | Seçenekleri yalnız çizer görür. Altıncı kişi ve maç başladıktan sonra gelenler reddedilir. |
 
 
 ## Sürüm kontrolü
