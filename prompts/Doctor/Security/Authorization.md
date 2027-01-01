@@ -11,3 +11,7 @@ Her okuma ve yazmada oturumun doktor rolünü ve aktif bağlantıyı sunucuda do
 | Mesaj | Yalnız iki tarafın konuşması | Üçüncü hesaba içerik dönmez |
 
 RLS ve mevcut Supabase politikalarını koru. Yetki kaybında eski detayları kapat ve listeyi yenile. Denemeleri izole hesaplarla yap. Canlı veriyi değiştirme.
+
+## Ortak hastanın uzmanları
+
+Sunucuda hasta rolünü, iki bağımsız onayı, doktor ve diyetisyen rollerini ve oturumun konuşmanın tarafı olduğunu denetle. Gönderen oturum sahibi olmalıdır. Bağlantı kaldırılınca okuma ve yazmayı kes. Hasta, yönetici ve üçüncü uzman bu yazışmayı göremez. Aynı role veya bekleyen bağlantıya gönderim denemesini reddet.

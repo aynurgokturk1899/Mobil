@@ -12,7 +12,7 @@ Toplam tur sayısı tamamlandığında finali göster.
 
 ### P-H-E37.2 · Yerleşim ve görsel hiyerarşi
 
-Son tur tamamlanınca üst başlığı Sonuçlar yap. Ortada altın kupa, Oyun bitti, tur sayısı ve takım puanı göster. İlk tur en üstte olacak şekilde her cevabı ve sonucunu sırala. Puan tablosu, kazanan sıralaması veya otomatik yeni tur ekleme. Ana menü odayı bırakır ve E13'e döner. Örnekte üç kişi, altı tur, beş doğru ve 50 puan vardır. Sonuçları E14 üzerinden de doğrula.
+Sonuçlar ekranında altın kupadan sonra Oyun bitti, tamamlanan tur ve kişisel puanı göster. 20 dp kenarlı sıralama kartında üstte Puan sıralaması ve ilk sıra altın, diğerleri beyaz olsun. Eşit puanlılar aynı sırayı paylaşır. İlk bilen +10 • Çizen +5 açıklamasını ekle. Turları ilkten sona sırala. Ana menü ile lobiye dön. Ek tur açma.
 
 ### P-H-E37.3 · Etkileşim ve durum değişimi
 
@@ -24,7 +24,7 @@ Kupa 60 dp, başlık 24 sp kalın olsun. Puandan sonra 16 dp boşluk, her sonuç
 
 #### H-E37-V18 · Final
 
-Altı cevabı FIRÇA, BALIK, KEDİ, MUZ, GÜNEŞ, YILDIZ sırasında göster. Dördüncü tur pas, kalan beş tur doğru olsun.
+FIRÇA, KİTAP, ELMA, KALEM, GÜNEŞ ve BULUT sırasını kullan. Son tur pas. İlk beş turu sırasıyla Ece, Ada, Ada, Can ve Can bilir.
 
 Renk kontrolü — (12, 280) → #16192F
 
@@ -32,7 +32,7 @@ Renk kontrolü — (12, 280) → #16192F
 
 ## Kabul kriterleri
 
-- [ ] **AC-H-E37-V18** 6 tur • 50 takım puanı görünmeli. Yedinci tur başlamamalı. Ana menü lobiye dönmeli.
+- [ ] **AC-H-E37-V18** 6 tur • Senin puanın: 30 görünmeli. Sıralama Ada 30, Can 25, Ece 20 olmalı. Yedinci tur başlamamalı. Ana menü lobiye dönmeli.
 - [ ] **AC-H-E37-Ölçü** Referans boyutunda ana yüzeyler en fazla 2 dp sapmalı. 320 dp genişlik ve 1,3 yazı ölçeğinde metin veya eylem ekran dışında kalmamalı.
 
 ## Kapsam dışı

@@ -1,6 +1,6 @@
 # Diyetisyen paneli • Flutter uygulama promptları
 
-**[177 kabul kriteri ve 131 renk kaydını dosya ve satırlarıyla aç](../00_Kabul_ve_Renk_Dizini.md)**
+**[239 kabul kriteri ve 371 renk kaydını dosya ve satırlarıyla aç](../00_Kabul_ve_Renk_Dizini.md)**
 
 [Görsel durum dizini](../Ekran_Dizini.md) · [Üretim ve kabul sırası](../README.md)
 

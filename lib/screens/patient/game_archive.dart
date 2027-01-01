@@ -18,10 +18,11 @@ class GameArchive {
     try {
       await _writes;
       final saved = await storage.read(key: key);
-      if (saved != null)
+      if (saved != null) {
         matches.addAll(
           (jsonDecode(saved) as List).cast<Map<String, dynamic>>(),
         );
+      }
     } catch (_) {
       failed = true;
     }

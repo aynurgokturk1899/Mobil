@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:flutter_application_1/backend_config.dart';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_application_1/screens/patient/sketch_game.dart';
@@ -7,14 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('two clients', () async {
-    final config = File('lib/main.dart').readAsStringSync();
-    final values = RegExp("defaultValue: '([^']+)'")
-        .allMatches(config)
-        .map((m) => m[1]!)
-        .toList();
     final clients = List.generate(
       2,
-      (_) => SupabaseClient(values[0], values[1]),
+      (_) => SupabaseClient(backendUrl, publishableKey),
     );
     final code = roomCode();
     final a = SketchGame(code, true, client: clients.first);
@@ -36,12 +31,17 @@ void main() {
       a.connect();
       await waitFor(() => a.ready);
       b.connect();
-      await waitFor(() => a.peer != null && b.peer != null);
-      for (final pair in [
-        [a, b],
-        [b, a],
-      ]) {
-        final d = pair.first, g = pair.last;
+      await waitFor(
+        () => a.players.containsKey(b.id) && b.players.containsKey(a.id),
+      );
+      a.launch();
+      await waitFor(() => a.started && b.started);
+      expect(a.total, 4);
+      expect(b.total, a.total);
+      for (var turn = 0; turn < a.total; turn++) {
+        final d = a.drawer ? a : b, g = a.drawer ? b : a;
+        expect(d.drawer, isTrue);
+        expect(g.drawer, isFalse);
         d.begin(d.options.first);
         await waitFor(() => g.letters > 0);
         if (g.word != null) throw StateError('Word exposed');
@@ -53,8 +53,9 @@ void main() {
         g.guess(d.word!);
         await waitFor(() => d.round == n + 1 && g.round == n + 1);
       }
-      expect(a.score, 20);
-      expect(b.score, 20);
+      expect(a.ended && b.ended, isTrue);
+      expect(a.score, 30);
+      expect(b.score, 30);
     } finally {
       a.dispose();
       b.dispose();

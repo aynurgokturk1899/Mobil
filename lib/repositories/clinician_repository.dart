@@ -25,6 +25,9 @@ class ClinicianRepository extends MessageRepository {
   String get ownerColumn => dietitian ? 'dietitian_id' : 'doctor_id';
   String get planTable => dietitian ? 'meal_schedule' : 'medication_schedule';
 
+  Future<List<RecordData>> contacts() async =>
+      (await db.rpc('care_contacts') as List).cast<RecordData>();
+
   Future<ClinicianData> load() async {
     final results = await Future.wait<List<RecordData>>([
       db

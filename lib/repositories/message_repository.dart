@@ -37,8 +37,19 @@ class MessageRepository {
   }
 
   Future<void> send(int recipient, String content, String key) async {
+    await insertMessage('messages', recipient, content, key);
+  }
+
+  Future<void> insertMessage(
+    String table,
+    int recipient,
+    String content,
+    String key, {
+    int? patient,
+  }) async {
     try {
-      await db.from('messages').insert({
+      await db.from(table).insert({
+        'patient_id': ?patient,
         'sender_id': sender,
         'recipient_id': recipient,
         'content': content,

@@ -24,3 +24,7 @@ Danışan ile yapılan konuşmaya mesaj listesinden ve bildirim panelinden ulaş
 ## Kabul örneği
 
 İlk kişiden iki, ikinci kişiden bir okunmamış mesaj geldiğinde zil 3 göstermeli. İlk konuşmayı açıp mesajları gördüğünde zil 1 olmalı. İkinci kişi bildirimlerde kalmalı. Aynı mesajı bağlantı hatasından sonra tekrar göndermek tek satır oluşturmalı.
+
+## Uzmanlar arası konuşma
+
+Hasta mesajlarından bağımsız olarak care_contacts ile onaylı ortak hasta ve karşı uzman çiftlerini getir. Son gelen ileti zamanına göre sırala. care_messages içindeki konuşmayı hasta kimliği ve iki tarafın kimlikleriyle sınırla. Özel hasta yazışmasını bu konuşmaya taşıma. Ekran açıkken on saniyede bir yenile. Gönderim başarısızsa metni koru. Aynı gönderimi yinelerken aynı istemci kimliğini kullan.

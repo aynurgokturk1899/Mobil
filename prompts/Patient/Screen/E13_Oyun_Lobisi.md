@@ -12,7 +12,7 @@ Portalın Oyun sekmesinden veya bağımsız web davetinden aç.
 
 ### P-H-E13.2 · Yerleşim ve görsel hiyerarşi
 
-Hasta portalında Oyun sekmesinden aç. Web misafiri doğrudan bu görünüme gelir. Koyu zeminde çizim simgesi, degrade ÇİZELİM!, alt başlık ve en fazla 16 karakterli isteğe bağlı takma ad alanını sırala. Normal girişte Oda oluştur, kod alanı, Kodla katıl ve Tek başıma çiz eylemlerini koru. Tek kişilik seçim doğrudan E35 açar.
+Hasta portalında Oyun sekmesinden aç. Web misafiri doğrudan bu görünüme gelir. Koyu zeminde çizim simgesi, degrade ÇİZELİM!, alt başlık ve en fazla 16 karakterli isteğe bağlı takma ad alanını sırala. Normal girişte Oda oluştur, kod alanı, Kodla katıl, Oyun geçmişi ve Tek başıma çiz eylemlerini koru. Tek kişilik seçim doğrudan E35 açar.
 
 Davet adresindeki oda parametresini kırp ve büyük harfe çevir. Tam 10 karakter kabul et. I, O, 0 ve 1 geçersizdir. ABCDE23456 için kodu ve Odaya katıl eylemini göster. Kullanıcı dokunana kadar odaya bağlanma. Geçersiz bağlantıda elle girişe izin ver. ABC234 ile “10 karakterli oda kodunu gir.” hatasını doğrula.
 
@@ -26,7 +26,7 @@ Zemin #16192F, kart #242B4A, ana vurgu #FFD34D, turuncu #FF733D ve ikincil metin
 
 #### H-E13-V07 · Oyun girişi
 
-Davet parametresi olmadan aç. Takma ad alanının altında oluşturma, kodla katılım, alıştırma ve gizlilik uyarısını sırala.
+Davet parametresi olmadan aç. Takma ad alanının altında oluşturma, kodla katılım, oyun geçmişi, alıştırma ve gizlilik uyarısını sırala.
 
 Renk kontrolü — (16, 150) → #16192F
 

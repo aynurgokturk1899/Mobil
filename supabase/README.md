@@ -26,3 +26,7 @@ on conflict (name) do update set active = true;
 ```
 
 Liste kayıt öncesinde okunabilir. Hasta bilgisi ekleme. Yeni seçimleri durdurmak için active değerini false yap. Geçmiş başvurular ve onaylanmış profiller kayıt anındaki adı korur. Eski sürümden henüz profil oluşturmamış uzmanların başvurusunda kurum adı aktif listeyle eşleşmelidir.
+
+## Ortak hasta iletişimi ve yönetici dizini
+
+Önceki geçişleri uygulanmış mobil projede [20270101000100_shared_care.sql](migrations/20270101000100_shared_care.sql) dosyasını bir kez uygulayın. Yeni tablo care_messages ile korumalı tablo sayısı bir artar. [shared_care.sql](tests/shared_care.sql) yalnızca geçici yerel test kümesinde local.sql, identity.sql ve admin.sql sonrasında çalıştırılır.

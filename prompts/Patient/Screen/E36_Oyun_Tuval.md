@@ -14,7 +14,7 @@ Kelime seçildiğinde 60 saniyelik çizim durumunu aç.
 
 Çizerde seçilen kelime, diğerlerinde boşluksuz harf sayısı görünür. Kalan saniyeyi ve ilerleme çubuğunu aynı saatten besle. Kalan süre 10 saniyenin altına indiğinde uyarı rengi kullan. Kare beyaz tuvalde dokunuşu nokta, sürüklemeyi yuvarlak uçlu çizgi yap. Çizgileri 0–1000 aralığında normalize et.
 
-Çizere yedi renk, kalınlık, beyaz silgi, temizleme ve Pas ver. Alıştırmada Pas yerine Bitir göster. Diğer oyuncularda çizerin adı, en çok 60 karakterli tahmin alanı ve gönderme eylemi olsun. En yeni beş tahmini göster. Doğru cevapta yalnız bir kez 10 takım puanı ekle. Son turda E37 aç.
+Çizere yedi renk, kalınlık, beyaz silgi, temizleme ve Pas ver. Alıştırmada Pas yerine Bitir göster. Diğer oyuncularda çizerin adı, en çok 60 karakterli tahmin alanı ve gönderme eylemi olsun. En yeni beş tahmini göster. İlk doğru tahmine 10 ve çizene 5 puan ekle. İkinci doğruya ek puan verme. Son turda E37 aç.
 
 ### P-H-E36.3 · Etkileşim ve durum değişimi
 

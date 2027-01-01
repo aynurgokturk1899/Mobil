@@ -27,6 +27,19 @@ class Application {
 
 class AdminRepository {
   const AdminRepository();
+  Future<List<Map<String, dynamic>>> patients() async {
+    final db = Supabase.instance.client;
+    final all = <Map<String, dynamic>>[];
+    while (true) {
+      final rows = await db
+          .rpc('admin_patients')
+          .order('patient_name')
+          .range(all.length, all.length + 199);
+      all.addAll((rows as List).cast<Map<String, dynamic>>());
+      if (rows.length < 200) return all;
+    }
+  }
+
   Future<List<Application>> list() async {
     final rows = await Supabase.instance.client.rpc('admin_applications');
     return (rows as List).map((row) => Application.fromRow(row)).toList();

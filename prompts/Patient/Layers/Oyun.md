@@ -3,8 +3,8 @@
 - Domain katmanında SketchGame durumunu ChangeNotifier ile yönet. ready bağlantıyı, started başlatılmış maçı, playing çizim süresini, ended finali belirtir. Solo modda kanal açma.
 - Supabase Realtime üzerinde kanal adını oluşturmak için cizelim-v2- önekinin sonuna oda kodunu ekle. Presence kaydına id, host ve nickname ekle. 15 saniyede hazır olmayan bağlantıda hata göster. Oda sahibi listeyi sıralı [id, ad] çiftleri olarak yayınlar. Ad yoksa Misafir ve kimliğin ilk dört karakterini kullan.
 - move olayında action, from, round ve data gönder. hello ve lobby ile listeyi eşitle. launch ile sırayı sabitle. reject mesajını yalnız hedef oyuncu uygular. Oyun sırasında oyuncu ayrılırsa cancel ile maçı sonlandır. Kurucu ayrıldığında misafirleri uyar.
-- start yalnız harf sayısını taşır. ink çizgilerini 120 ms gruplarla aktar. clear tuvali temizler. guess tahmin taşır. end cevabı, başarı durumunu ve seçenekleri iletir. Geçmiş turdan gelen eylemleri yok say. Ekrandan ayrılırken zamanlayıcıları ve kanalı kapat.
-- Puan, çizim ve tur geçmişini bellekte tut. Kalıcı game_* tablolarını bu akış için zorunlu kılma. E13–E37 arasındaki oyun durumlarını tek rota içinde göster. E14 alt paneldir.
+- start yalnız harf sayısını taşır. ink çizgilerini 120 ms gruplarla aktar. clear tuvali temizler. guess tahmin taşır. end cevabı, ilk bilenin kimliğini (pas durumunda boş) ve seçenekleri iletir. Geçmiş turdan gelen eylemleri yok say. Ekrandan ayrılırken zamanlayıcıları ve kanalı kapat.
+- Çizimi bellekte tut. Her tur bitiminde hasta kimliğine göre cihaz arşivini güncelle. Misafir geçmişi oturumla sınırlıdır. Kalıcı game_* tablolarını bu akış için zorunlu kılma. E13–E37 arasındaki oyun durumlarını tek rota içinde göster. E14 alt paneldir.
 
 ## Web girişi
 

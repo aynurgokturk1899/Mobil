@@ -7,7 +7,7 @@ import '../visible_refresh.dart';
 class PatientMessagesScreen extends StatefulWidget {
   final RecordData expert;
   final MessageRepository messages;
-  final Inbox inbox;
+  final Inbox? inbox;
   const PatientMessagesScreen({
     super.key,
     required this.expert,
@@ -32,9 +32,9 @@ class _ChatState extends State<PatientMessagesScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    widget.inbox.viewing = peer;
-    last = widget.inbox.latest(peer)?['id'] ?? 0;
-    widget.inbox.addListener(changed);
+    widget.inbox?.viewing = peer;
+    last = widget.inbox?.latest(peer)?['id'] ?? 0;
+    widget.inbox?.addListener(changed);
     poll(
       () => !busy,
       () => widget.messages.conversation(peer),
@@ -43,7 +43,7 @@ class _ChatState extends State<PatientMessagesScreen>
   }
 
   void changed() {
-    final id = widget.inbox.latest(peer)?['id'] ?? 0;
+    final id = widget.inbox?.latest(peer)?['id'] ?? 0;
     if (id > last && mounted) {
       last = id;
       refresh();
@@ -75,10 +75,11 @@ class _ChatState extends State<PatientMessagesScreen>
       if (scroll.hasClients) scroll.jumpTo(0);
       refresh();
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Mesaj gönderilemedi. Tekrar dene.')),
         );
+      }
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -87,8 +88,8 @@ class _ChatState extends State<PatientMessagesScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    widget.inbox.removeListener(changed);
-    widget.inbox.viewing = null;
+    widget.inbox?.removeListener(changed);
+    widget.inbox?.viewing = null;
     input.dispose();
     scroll.dispose();
     super.dispose();
@@ -101,7 +102,7 @@ class _ChatState extends State<PatientMessagesScreen>
       if (mounted &&
           ModalRoute.of(context)?.isCurrent == true &&
           WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
-        widget.inbox.read(peer, row['id']);
+        widget.inbox?.read(peer, row['id']);
       }
     });
   }
@@ -125,6 +126,7 @@ class _ChatState extends State<PatientMessagesScreen>
           Expanded(
             child: Text(
               name,
+              maxLines: widget.inbox == null ? 3 : 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 18),
             ),
@@ -139,18 +141,21 @@ class _ChatState extends State<PatientMessagesScreen>
             child: FutureBuilder<List<RecordData>>(
               future: history,
               builder: (context, s) {
-                if (!s.hasData && s.connectionState != ConnectionState.done)
+                if (!s.hasData && s.connectionState != ConnectionState.done) {
                   return const Center(child: CircularProgressIndicator());
-                if (!s.hasData)
+                }
+                if (!s.hasData) {
                   return Center(
                     child: TextButton(
                       onPressed: refresh,
                       child: const Text('Mesajlar alınamadı. Tekrar dene'),
                     ),
                   );
+                }
                 final rows = s.requireData;
-                if (rows.isEmpty)
+                if (rows.isEmpty) {
                   return const Center(child: Text('Henüz mesaj yok.'));
+                }
                 seen(rows);
                 return ListView.builder(
                   controller: scroll,

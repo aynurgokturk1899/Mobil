@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../models/user_model.dart';
 import '../../repositories/clinician_repository.dart';
 import 'clinician_patient_page.dart';
+import 'care_contacts.dart';
 
 const _navy = Color(0xff10192c);
 const _cyan = Color(0xff00c6df);
@@ -357,6 +358,8 @@ class _ClinicianPanelState extends State<ClinicianPanel> {
                         ),
                       ),
                   ] else ...[
+                    if (tab == 4)
+                      CareContacts(widget.repository, key: ObjectKey(data)),
                     heading(
                       tab == 4
                           ? 'Mesaj gönder'

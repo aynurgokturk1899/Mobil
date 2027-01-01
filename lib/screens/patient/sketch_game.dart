@@ -617,8 +617,9 @@ class SketchGame extends ChangeNotifier {
       return;
     }
     if (!host && from == owner) {
-      if (action == 'reject' && data == id)
+      if (action == 'reject' && data == id) {
         return fail('Oda dolu veya oyun başladı.');
+      }
       if (action == 'cancel') return fail('Bir oyuncu ayrıldı. Yeni oda kur.');
       if (!started &&
           (action == 'lobby' || action == 'launch') &&
@@ -651,8 +652,9 @@ class SketchGame extends ChangeNotifier {
         data.length <= 60 &&
         DateTime.now().isBefore(deadline!)) {
       addGuess('${players[from]} · $data');
-      if (drawer && canonical(data) == canonical(word!))
+      if (drawer && canonical(data) == canonical(word!)) {
         finish(true, winner: from);
+      }
       return;
     }
     if (from != artist || drawer) return;
@@ -668,8 +670,9 @@ class SketchGame extends ChangeNotifier {
     if (!playing) return;
     if (m['action'] == 'end' && data is Map && words.contains(data['answer'])) {
       final choices = data['options'];
-      if (choices is List)
+      if (choices is List) {
         offered.addAll(choices.whereType<String>().where(words.contains));
+      }
       final winner = data['winner'];
       complete(data['answer'], winner is String ? winner : null);
     } else if (m['action'] == 'clear') {

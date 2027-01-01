@@ -101,11 +101,12 @@ class _RoomState extends State<_Room> {
   Future<void> copy(String text, String notice) async {
     try {
       await Clipboard.setData(ClipboardData(text: text));
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(notice)));
+      }
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         await showDialog<void>(
           context: context,
           builder: (ctx) => AlertDialog(
@@ -119,6 +120,7 @@ class _RoomState extends State<_Room> {
             ],
           ),
         );
+      }
     }
   }
 

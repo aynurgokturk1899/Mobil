@@ -110,10 +110,11 @@ class _GokturkChatState extends State<GokturkChat> {
       await storage.write(key: archiveKey, value: jsonEncode(threads));
       return true;
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Değişiklik cihaza kaydedilemedi.')),
         );
+      }
       return false;
     } finally {
       if (mounted) setState(() => saving = false);
@@ -244,13 +245,14 @@ class _GokturkChatState extends State<GokturkChat> {
             icon: const Icon(Icons.copy_rounded, size: 17, color: muted),
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: a));
-              if (mounted)
+              if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text('Yanıt kopyalandı'),
                     duration: Duration(seconds: 1),
                   ),
                 );
+              }
             },
           ),
         ],
@@ -320,8 +322,9 @@ class _GokturkChatState extends State<GokturkChat> {
                   ? null
                   : () async {
                       current.star = !current.star;
-                      if (!await save() && mounted)
+                      if (!await save() && mounted) {
                         setState(() => current.star = !current.star);
+                      }
                     },
               icon: Icon(
                 current.star ? Icons.star : Icons.star_border,
@@ -398,7 +401,7 @@ class _GokturkChatState extends State<GokturkChat> {
                                 current.turns.length +
                                 (pending == null ? 0 : 1),
                             itemBuilder: (context, i) {
-                              if (pending != null && i == 0)
+                              if (pending != null && i == 0) {
                                 return Column(
                                   children: [
                                     question(pending!),
@@ -407,6 +410,7 @@ class _GokturkChatState extends State<GokturkChat> {
                                     const Text('Yanıt hazırlanıyor…'),
                                   ],
                                 );
+                              }
                               final pair =
                                   current.turns[current.turns.length -
                                       1 -
@@ -505,8 +509,9 @@ class _ArchiveState extends State<_Archive> {
       'Daha önce': [],
     };
     for (final t in widget.threads) {
-      if (!t.turns.any((pair) => pair.any((s) => fold(s).contains(query))))
+      if (!t.turns.any((pair) => pair.any((s) => fold(s).contains(query)))) {
         continue;
+      }
       final group = t.star
           ? 'Favoriler'
           : DateUtils.isSameDay(now, t.date)

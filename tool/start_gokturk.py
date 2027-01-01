@@ -31,6 +31,17 @@ def check():
 
 
 if __name__ == "__main__":
+    target = "-d" if "--phone" in sys.argv else "-e"
+    if target == "-d":
+        if subprocess.run([adb, target, "get-state"]).returncode:
+            sys.exit("Telefonu USB ile baglayin ve USB hata ayiklama iznini onaylayin.")
+        shortcut = Path.home() / "Desktop/GokturkAI.lnk"
+        if not active(8765) and shortcut.is_file():
+            os.startfile(str(shortcut))
+            for _ in range(60):
+                if active(8765):
+                    break
+                time.sleep(1)
     if not active(8765):
         sys.exit("Once masaustundeki GokturkAI uygulamasini acin.")
     if not active(8766):
@@ -43,6 +54,7 @@ if __name__ == "__main__":
             if active(8766):
                 break
             time.sleep(.25)
+    subprocess.run([adb, target, "reverse", "tcp:8765", "tcp:8766"], check=True)
+    subprocess.run([adb, target, "reverse", "--list"], check=True)
     check()
-    subprocess.run([adb, "-e", "reverse", "tcp:8765", "tcp:8766"], check=True)
-    subprocess.run([adb, "-e", "reverse", "--list"], check=True)
+    print("GokturkAI baglantisi hazir.")

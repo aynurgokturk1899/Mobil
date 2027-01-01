@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../repositories/admin_repository.dart';
+import 'patient_directory.dart';
 
 class AdminPanel extends StatefulWidget {
   const AdminPanel({
@@ -43,11 +44,19 @@ class _AdminPanelState extends State<AdminPanel> {
           approve ? 'Uzman yetkisi verilsin mi?' : 'Başvuru reddedilsin mi?',
         ),
         content: Text(
-          '${item.name} · ${item.title}\n${item.email}\n${item.institution}\n\n${approve
-                  ? 'Yalnızca kimliğini ve görevini doğruladığınız başvuruları onaylayın.'
-                  : 'Bu hesaba uzman yetkisi verilmeyecek.'}',
+          '${item.name} · ${item.title}\n${item.email}\n${item.institution}\n\n${approve ? 'Yalnızca kimliğini ve görevini doğruladığınız başvuruları onaylayın.' : 'Bu hesaba uzman yetkisi verilmeyecek.'}',
         ),
         actions: [
+          IconButton(
+            tooltip: 'Kayıtlı hastalar',
+            icon: const Icon(Icons.people_outline),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => PatientDirectory(widget.repository),
+              ),
+            ),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: const Text('Vazgeç'),
@@ -96,6 +105,16 @@ class _AdminPanelState extends State<AdminPanel> {
       foregroundColor: Colors.white,
       title: const Text('Yönetici Paneli'),
       actions: [
+        IconButton(
+          tooltip: 'Kayıtlı hastalar',
+          icon: const Icon(Icons.people_outline),
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+              builder: (_) => PatientDirectory(widget.repository),
+            ),
+          ),
+        ),
         IconButton(
           onPressed: saving ? null : reload,
           tooltip: 'Yenile',

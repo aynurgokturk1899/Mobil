@@ -1,6 +1,6 @@
 # Hasta Portalı • Flutter arayüz promptları
 
-**[177 kabul kriteri ve 131 renk kaydını dosya ve satırlarıyla aç](../00_Kabul_ve_Renk_Dizini.md)**
+**[239 kabul kriteri ve 371 renk kaydını dosya ve satırlarıyla aç](../00_Kabul_ve_Renk_Dizini.md)**
 
 [Görsel durum dizini](../Ekran_Dizini.md) · [Üretim ve kabul sırası](../README.md)
 
@@ -47,7 +47,13 @@ Bu klasörü görsellerle birlikte ver. Hasta paneli oturum gerektirir. Çizelim
 | [E34 · Davet](Screen/E34_Oyun_Davet.md) | bekleme odası | 1 |
 | [E35 · Kelime seçimi](Screen/E35_Oyun_Kelime_Secimi.md) | alıştırma ve grup oyunu | 1 |
 | [E36 · Çizim ve tahmin](Screen/E36_Oyun_Tuval.md) | board | 1 |
-| [E37 · Oyun sonu](Screen/E37_Oyun_Sonuc.md) | takım sonucu | 1 |
-| [E14 · Tur geçmişi](Screen/E14_Tur_Gecmisi.md) | showResults | 1 |
+| [E37 · Oyun sonu](Screen/E37_Oyun_Sonuc.md) | bireysel sıralama | 1 |
+| [E14 · Oyun geçmişi](Screen/E14_Tur_Gecmisi.md) | showResults | 1 |
 
 PNG dosyaları Flutter widget testinde örnek verilerle oluşturuldu. Test kopyasında Roboto ve sembol fontları yüklendi, serif için Times Bold kullanıldı. Davet durumunda ağ yerine örnek oda, mesajlarda sahte veri kaynağı kullanıldı. Android ekran görüntüsüne göre sistem alanları ve yazı tipleri değişebilir. Ölçüleri ve davranışları her ekranın kendi talimatından al.
+
+- [Boş oyun geçmişi](Screen/E38_Bos_Gecmis.md)
+
+- [Kelime seçimini bekleme](Screen/E39_Bekleme.md)
+
+- [Tahmin gönderme](Screen/E40_Tahmin.md)
