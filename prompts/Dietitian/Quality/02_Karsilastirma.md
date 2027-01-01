@@ -1,5 +1,7 @@
 # Görsel ve işlevsel kabul
 
+[Kabul ve renk dizini](../../00_Kabul_ve_Renk_Dizini.md) · [Görseller](../../Ekran_Dizini.md)
+
 Kaynak PNG dosyalarını koru. Aynı veriyi, cihaz boyutunu ve tema ayarını kullanarak yeni görüntüleri ayrı klasöre al. Flutter testinde animasyonlar durunca ekranı yakala. Önce birebir piksel farkına, sonra yazı tipine ve yerleşime bak. Ana bileşen sınırlarında 2 dp üzerinde sapmayı raporla. Sistem alanlarını iki tarafta da aynı biçimde hariç tut.
 
 Her görselde aşağıdaki beş kontrolü geçti, kaldı veya çalıştırılmadı olarak kaydet.

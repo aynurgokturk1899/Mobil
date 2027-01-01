@@ -1,5 +1,7 @@
 # Ortak test verisi
 
+[Kabul ve renk dizini](../../00_Kabul_ve_Renk_Dizini.md) · [Görseller](../../Ekran_Dizini.md)
+
 390 × 844 dp, 1.0 ölçek, Europe/Istanbul. Kurgu verilerini yalnız testte kullan. Saatleri yerel göster. Örnekte mesaj balonlarında cihazın 12 saat gösterimi, listede 24 saat gösterimi bulunur.
 
 | Kayıt | Değer |

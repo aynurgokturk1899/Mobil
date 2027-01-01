@@ -1,5 +1,7 @@
 # Görsel doğrulama
 
+[Kabul ve renk dizini](../../00_Kabul_ve_Renk_Dizini.md) · [Görseller](../../Ekran_Dizini.md)
+
 Her PNG için aynı veri ve görünüm boyutuyla yeni bir görüntü al. Animasyonları bitir. Saat ve rastgele seçimleri sabitle. Alt panellerin arkasındaki ekran dahil tam kareyi karşılaştır. Her görselin dosya adını, beklenen ve gözlenen farkı, ekran görüntüsünün yolunu, cihazı ve Flutter sürümünü raporla.
 
 1. Flutter widget testinde MediaQuery boyutu 390 × 844, DPR 1, sistem iç boşlukları sıfır, metin ölçeği 1.0. MaterialIcons ve Roboto yükle. Farklı cihazlarda serif ve sembol fontları birkaç piksel değişebilir.

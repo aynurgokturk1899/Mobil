@@ -1,9 +1,43 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_application_1/screens/patient/game_archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_application_1/screens/patient/game_room_screen.dart';
 import 'package:flutter_application_1/screens/patient/sketch_game.dart';
 
 void main() {
+  testWidgets('İlk bilen, çizer ve hesaba göre kayıtlı sonuçlar', (t) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final h = SketchGame('ABCDEFGH23', true);
+    h.syncRoom([
+      {'id': h.id, 'host': true, 'nickname': 'Ada'},
+      {'id': '1234567890', 'nickname': 'Ece'},
+      {'id': '2345678901', 'nickname': 'Can'},
+    ]);
+    h.launch();
+    final word = h.options.first;
+    h.begin(word);
+    for (final id in ['1234567890', '2345678901']) {
+      h.receive({'action': 'guess', 'from': id, 'round': 0, 'data': word});
+    }
+    expect(h.score, 5);
+    expect(h.ranking.first, contains('Ece   ·   10 puan'));
+    expect(h.ranking.last, contains('Can   ·   0 puan'));
+    final archive = GameArchive(4);
+    await archive.record(h);
+    await archive.record(h);
+    final other = GameArchive(5);
+    await other.load();
+    expect(other.matches, isEmpty);
+    final again = GameArchive(4);
+    await again.load();
+    expect(again.matches.single['ranking'], h.ranking);
+    h.dispose();
+    await t.pumpWidget(const MaterialApp(home: GameRoomScreen(patientId: 4)));
+    await t.tap(find.byTooltip('Oyun geçmişi'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Bilen Ece +10'), findsOneWidget);
+  });
   test('Kelime havuzu benzersiz', () {
     expect(words.map(canonical).toSet().length, words.length);
     expect(words.length, greaterThan(250));
@@ -54,16 +88,26 @@ void main() {
           g.receive({
             'from': d.id,
             'action': 'end',
-            'data': {'answer': w, 'won': true, 'options': choices},
+            'data': {
+              'answer': w,
+              'winner': games[(i + 1) % n].id,
+              'options': choices,
+            },
             'round': i,
           });
         }
-        d.finish(true);
+        d.receive({
+          'action': 'guess',
+          'from': games[(i + 1) % n].id,
+          'round': i,
+          'data': w,
+        });
       }
       for (final g in games) {
         expect(g.ended, isTrue);
         expect(g.options, isEmpty);
-        expect(g.score, 20 * n);
+        expect(g.score, 30);
+        expect(g.ranking.length, n);
         g.dispose();
       }
     });

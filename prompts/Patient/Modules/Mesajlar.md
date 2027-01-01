@@ -1,5 +1,7 @@
 # Gelen kutusu ve konuşma
 
+[Kabul ve renk dizini](../../00_Kabul_ve_Renk_Dizini.md) · [Görseller](../../Ekran_Dizini.md) · [E06_Bildirimler_Alt_Paneli](../Screen/E06_Bildirimler_Alt_Paneli.md) · [E12_Hasta_Mesaj_Listesi](../Screen/E12_Hasta_Mesaj_Listesi.md) · [E31_Uzmanla_Konusma](../Screen/E31_Uzmanla_Konusma.md)
+
 ## Amaç
 
 Uzman ile yapılan konuşmaya mesaj listesinden ve bildirim panelinden ulaşılmasını sağla. İki girişte de aynı konuşmayı ve okunmamış sayısını göster.

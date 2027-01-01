@@ -382,7 +382,29 @@ class SketchGame extends ChangeNotifier {
 
   bool get playing => word != null || letters > 0;
   String? word;
-  int round = 0, letters = 0, seconds = 60, score = 0;
+  int round = 0, letters = 0, seconds = 60;
+  final points = <String, int>{};
+  int get score => points[id] ?? 0;
+  String label(String key) {
+    final name = players[key]!;
+    return players.values.where((v) => v == name).length > 1
+        ? '$name #${players.keys.toList().indexOf(key) + 1}'
+        : name;
+  }
+
+  List<String> get ranking {
+    final keys = players.keys.toList();
+    final order = [...keys]
+      ..sort((a, b) {
+        final diff = (points[b] ?? 0) - (points[a] ?? 0);
+        return diff == 0 ? keys.indexOf(a).compareTo(keys.indexOf(b)) : diff;
+      });
+    return [
+      for (final key in order)
+        '${1 + keys.where((k) => (points[k] ?? 0) > (points[key] ?? 0)).length}. ${label(key)}${key == id ? " (sen)" : ""}   ·   ${points[key] ?? 0} puan',
+    ];
+  }
+
   List<String> options = [];
   final lines = <Segment>[], batch = <Segment>[];
   final guesses = <String>[], results = <String>[];
@@ -393,7 +415,7 @@ class SketchGame extends ChangeNotifier {
 
   void connect() {
     try {
-      final c = channel = db.channel('cizelim-v2-$code');
+      final c = channel = db.channel('cizelim-v3-$code');
       timeout = Timer(const Duration(seconds: 15), () {
         if (!ready && !closed) {
           fail(
@@ -516,23 +538,30 @@ class SketchGame extends ChangeNotifier {
     notifyListeners();
   }
 
-  void finish(bool won) {
+  void finish(bool won, {String? winner}) {
     if (!drawer || word == null) return;
-    emit('end', {'answer': word, 'won': won, 'options': options});
-    complete(word!, won);
+    if (won && (solo || !players.containsKey(winner) || winner == id)) return;
+    emit('end', {
+      'answer': word,
+      'winner': won ? winner : null,
+      'options': options,
+    });
+    complete(word!, won ? winner : null);
   }
 
-  void complete(String answer, bool won) {
+  void complete(String answer, String? winner) {
+    if (!playing || ended) return;
     used.add(answer);
-    if (won) score += 10;
-    results.insert(
-      0,
-      '${round + 1}. tur · $answer · ${won
-          ? "+10 puan"
-          : solo
-          ? "Alıştırma"
-          : "Pas / süre doldu"}',
-    );
+    String detail = 'Alıştırma';
+    if (!solo) {
+      detail = 'Çizen ${label(artist)} · Pas / süre doldu';
+      if (winner != null && players.containsKey(winner) && winner != artist) {
+        points[winner] = (points[winner] ?? 0) + 10;
+        points[artist] = (points[artist] ?? 0) + 5;
+        detail = 'Bilen ${label(winner)} +10 · Çizen ${label(artist)} +5';
+      }
+    }
+    results.insert(0, '${round + 1}. tur · $answer\n$detail');
     round++;
     choose();
   }
@@ -622,7 +651,8 @@ class SketchGame extends ChangeNotifier {
         data.length <= 60 &&
         DateTime.now().isBefore(deadline!)) {
       addGuess('${players[from]} · $data');
-      if (drawer && canonical(data) == canonical(word!)) finish(true);
+      if (drawer && canonical(data) == canonical(word!))
+        finish(true, winner: from);
       return;
     }
     if (from != artist || drawer) return;
@@ -640,7 +670,8 @@ class SketchGame extends ChangeNotifier {
       final choices = data['options'];
       if (choices is List)
         offered.addAll(choices.whereType<String>().where(words.contains));
-      complete(data['answer'], data['won'] == true);
+      final winner = data['winner'];
+      complete(data['answer'], winner is String ? winner : null);
     } else if (m['action'] == 'clear') {
       lines.clear();
       notifyListeners();

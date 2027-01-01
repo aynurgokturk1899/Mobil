@@ -1,5 +1,10 @@
 # Hasta Portalı • Flutter arayüz promptları
 
+**[177 kabul kriteri ve 131 renk kaydını dosya ve satırlarıyla aç](../00_Kabul_ve_Renk_Dizini.md)**
+
+[Görsel durum dizini](../Ekran_Dizini.md) · [Üretim ve kabul sırası](../README.md)
+
+
 Bu klasörü görsellerle birlikte ver. Hasta paneli oturum gerektirir. Çizelim web misafirleri doğrudan E13 ile başlar. Kodda bağlı olmayan ölçüm ve su sayfalarını, uzman ve yönetici panellerini ekleme. E04–E14 mevcut kimlikleri korur. E30–E37 hasta panelinin ek görünümleridir.
 
 ## Yapay zekâya gönderilecek komut

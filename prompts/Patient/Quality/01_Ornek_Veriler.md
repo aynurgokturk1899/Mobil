@@ -1,5 +1,7 @@
 # Görsel kontrol verisi
 
+[Kabul ve renk dizini](../../00_Kabul_ve_Renk_Dizini.md) · [Görseller](../../Ekran_Dizini.md)
+
 İzole testte saati 31 Aralık 2026 Perşembe, yerel saat 12.00 olarak sabitle. Hafta 28 Aralık 2026–3 Ocak 2027. Üretimde gerçek saati kullan. Günleri Pzt, Sal, Çar, Per, Cum, Cmt, Paz sırasıyla göster.
 
 | Veri | Sabit örnek |

@@ -1,5 +1,7 @@
 # Gelen kutusu ve konuşma
 
+[Kabul ve renk dizini](../../00_Kabul_ve_Renk_Dizini.md) · [Görseller](../../Ekran_Dizini.md) · [E06_Bildirimler](../Screen/E06_Bildirimler.md) · [E24_Mesajlar](../Screen/E24_Mesajlar.md) · [E31_Hasta_Sohbeti](../Screen/E31_Hasta_Sohbeti.md)
+
 ## Amaç
 
 Hasta ile yapılan konuşmaya mesaj listesinden ve bildirim panelinden ulaşılmasını sağla. İki girişte de aynı konuşmayı ve okunmamış sayısını göster.

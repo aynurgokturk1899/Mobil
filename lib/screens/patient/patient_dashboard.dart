@@ -111,7 +111,7 @@ class _PatientDashboardState extends State<PatientDashboard>
     if (index == 4) {
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => const GameRoomScreen()),
+        MaterialPageRoute(builder: (_) => GameRoomScreen(patientId: widget.user.id)),
       );
       return;
     }

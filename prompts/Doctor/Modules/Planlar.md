@@ -1,5 +1,7 @@
 # Ortak plan ayrıntısı
 
+[Kabul ve renk dizini](../../00_Kabul_ve_Renk_Dizini.md) · [Görseller](../../Ekran_Dizini.md) · [E17_Ilac_Yonetimi](../Screen/E17_Ilac_Yonetimi.md) · [E18_Yemek_Plani](../Screen/E18_Yemek_Plani.md)
+
 ClinicianPatientPage içinde hasta ve sayfa numarasını birlikte taşı. Sayfa 2 düzenlenebilir ilaç, sayfa 3 salt okunur öğün. Liste üstünde kişi adı, geri, yenile ve plan türü yer alır. Yüklemede ilerleme, hatada “Yüklenemedi. Tekrar dene”, boşta “Aktif plan yok.”. Liste payı 12 dp. Eylemleri yalnız düzenlenebilir sayfada ve sahip kimliği eşitse üret.
 
 Yalnız açık arşiv onayında kaydı değiştir. Vazgeçildiğinde veya pencere kapatıldığında işlem yapma. Aynı kaydı iki kez yazma. İstek hatasında “İşlem tamamlanamadı. Bağlantıyı kontrol edip yeniden deneyin.” göster.

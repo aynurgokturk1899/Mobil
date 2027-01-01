@@ -8,6 +8,7 @@ import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
 
 import 'sketch_game.dart';
+import 'game_archive.dart';
 
 const _navy = Color(0xff16192f),
     _card = Color(0xff242b4a),
@@ -41,7 +42,13 @@ Uri gameInvite(String code) {
 }
 
 class GameRoomScreen extends StatelessWidget {
-  const GameRoomScreen({super.key, this.client, this.invitation});
+  const GameRoomScreen({
+    super.key,
+    this.client,
+    this.invitation,
+    this.patientId,
+  });
+  final int? patientId;
   final SupabaseClient? client;
   final Uri? invitation;
   @override
@@ -58,12 +65,13 @@ class GameRoomScreen extends StatelessWidget {
         surface: _card,
       ),
     ),
-    child: _Room(client, invitation),
+    child: _Room(client, invitation, patientId),
   );
 }
 
 class _Room extends StatefulWidget {
-  const _Room(this.client, this.invitation);
+  const _Room(this.client, this.invitation, this.patientId);
+  final int? patientId;
   final SupabaseClient? client;
   final Uri? invitation;
   @override
@@ -78,6 +86,7 @@ class _RoomState extends State<_Room> {
   @override
   void initState() {
     super.initState();
+    archiveReady = archive.load();
     final raw = widget.invitation?.queryParameters['oda'];
     if (raw == null) return;
     final parsed = validRoomCode(raw);
@@ -131,7 +140,14 @@ class _RoomState extends State<_Room> {
   String? error;
   int color = 0, width = 10;
   Offset? last;
-  final history = <String>[];
+  late final archive = GameArchive(widget.patientId);
+  late final Future<void> archiveReady;
+  Future<void> saveRound(SketchGame g) async {
+    await archiveReady;
+    await archive.record(g);
+    if (mounted && archive.failed) setState(() {});
+  }
+
   void start(String value, bool host) {
     FocusScope.of(context).unfocus();
     final g = SketchGame(
@@ -157,6 +173,7 @@ class _RoomState extends State<_Room> {
     if (!mounted) return;
     if (game!.round != previous) {
       previous = game!.round;
+      saveRound(game!);
       guess.clear();
       last = null;
       FocusScope.of(context).unfocus();
@@ -166,7 +183,7 @@ class _RoomState extends State<_Room> {
 
   void leave() {
     final g = game!;
-    history.insertAll(0, g.results);
+
     g.dispose();
     guess.clear();
     previous = 0;
@@ -182,36 +199,75 @@ class _RoomState extends State<_Room> {
     super.dispose();
   }
 
-  void showResults() {
-    final entries = [...?game?.results, ...history];
-    showModalBottomSheet<void>(
+  Widget standings(SketchGame g) => panel([
+    const Text(
+      'Puan sıralaması',
+      style: TextStyle(color: _gold, fontSize: 18, fontWeight: FontWeight.bold),
+    ),
+    for (final line in g.ranking)
+      Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Text(
+          line,
+          style: TextStyle(
+            color: line.startsWith('1.') ? _gold : Colors.white,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    const SizedBox(height: 10),
+    const Text('İlk bilen +10 • Çizen +5', style: TextStyle(color: _soft)),
+  ]);
+
+  Future<void> showResults() async {
+    await archiveReady;
+    if (!mounted) return;
+    final entries = archive.matches.toList();
+    await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-          children: [
-            const Text(
-              'Tur geçmişi',
-              style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
-            ),
-            const Text(
-              'Bu oturumdaki sonuçlar',
-              style: TextStyle(color: _soft),
-            ),
-            if (entries.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: Text('Henüz tamamlanan tur yok.'),
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: SizedBox(
+          height: MediaQuery.sizeOf(ctx).height * .72,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
+            children: [
+              const Text(
+                'Oyun geçmişi',
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
               ),
-            for (final entry in entries)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.emoji_events_outlined, color: _gold),
-                title: Text(entry),
+              Text(
+                archive.failed
+                    ? 'Cihaz arşivine erişilemedi.'
+                    : widget.patientId == null
+                    ? 'Bu oturumdaki sonuçlar'
+                    : 'Bu cihazdaki son 50 oyun',
+                style: const TextStyle(color: _soft),
               ),
-          ],
+              if (entries.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 24),
+                  child: Text('Henüz tamamlanan tur yok.'),
+                ),
+              for (final m in entries)
+                ExpansionTile(
+                  initiallyExpanded: m == entries.first,
+                  tilePadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.emoji_events_rounded, color: _gold),
+                  title: Text(m['title']),
+                  subtitle: Text(m['date']),
+                  children: [
+                    for (final row in m['ranking'])
+                      ListTile(
+                        dense: true,
+                        title: Text(row, style: const TextStyle(color: _gold)),
+                      ),
+                    for (final row in m['results']) ListTile(title: Text(row)),
+                  ],
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -380,6 +436,7 @@ class _RoomState extends State<_Room> {
         action('Kodla katıl', Icons.login_rounded, join),
       ]),
     const SizedBox(height: 10),
+    action('Oyun geçmişi', Icons.history_rounded, showResults),
     action('Tek başıma çiz', Icons.brush_rounded, () => start('', true)),
     const Padding(
       padding: EdgeInsets.symmetric(vertical: 10),
@@ -415,10 +472,12 @@ class _RoomState extends State<_Room> {
           style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
         ),
         Text(
-          '${g.total} tur • ${g.score} takım puanı',
+          '${g.total} tur • Senin puanın: ${g.score}',
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 16),
+        standings(g),
+        if (archive.failed) const Text('Geçmiş cihaza kaydedilemedi.'),
         for (final result in g.results.reversed)
           Padding(padding: const EdgeInsets.all(6), child: Text(result)),
         action('Ana menü', Icons.home_rounded, leave, primary: true),
@@ -540,6 +599,7 @@ class _RoomState extends State<_Room> {
           ),
           const SizedBox(height: 12),
         ],
+        if (!g.solo && g.round > 0) standings(g),
         if (g.results.isNotEmpty) ...[
           Text(
             g.results.first,
@@ -791,8 +851,20 @@ class _RoomState extends State<_Room> {
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           actions: [
+            if (g != null && g.started && !g.ended)
+              IconButton(
+                tooltip: 'Puan sıralaması',
+                icon: const Icon(Icons.leaderboard_rounded, color: _gold),
+                onPressed: () => showModalBottomSheet<void>(
+                  context: context,
+                  showDragHandle: true,
+                  builder: (_) => SafeArea(
+                    child: SingleChildScrollView(child: standings(g)),
+                  ),
+                ),
+              ),
             IconButton(
-              tooltip: 'Tur geçmişi',
+              tooltip: 'Oyun geçmişi',
               onPressed: showResults,
               icon: const Icon(Icons.history_rounded),
             ),

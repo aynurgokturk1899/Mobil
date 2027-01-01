@@ -1,5 +1,10 @@
 # Doktor paneli • Flutter uygulama promptları
 
+**[177 kabul kriteri ve 131 renk kaydını dosya ve satırlarıyla aç](../00_Kabul_ve_Renk_Dizini.md)**
+
+[Görsel durum dizini](../Ekran_Dizini.md) · [Üretim ve kabul sırası](../README.md)
+
+
 Bu klasörü görselleriyle birlikte paylaş. Paket onaylı doktor oturumundan başlar. Ana sayfa, hastalar, istekler, ilaç yönetimi, yemek planları ve mesajlaşmayı kapsar.
 
 ## Yapay zekâya verilecek komut
